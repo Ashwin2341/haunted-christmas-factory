@@ -23,7 +23,7 @@ Tasks run in order. PASS refers to the named check only. Hardware and player sig
 - T19 | PASS Silent corner, search timeout and memory clear | Next T20
 - T20 | PASS Hiding occupancy, movement and exit, actor-specific checks | Next T21
 - T21 | PASS Mid-attack music cancels strike with no stale damage | Next T22
-- T22 | Pending | Awaiting prior task
+- T22 | PASS Basement generated with closed locks and all interaction anchors | Next T23
 - T23 | Pending | Awaiting prior task
 - T24 | Pending | Awaiting prior task
 - T25 | Pending | Awaiting prior task

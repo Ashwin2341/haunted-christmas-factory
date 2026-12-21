@@ -30,6 +30,8 @@ func _init() -> void:
 	print("PASSED hiding")
 	interrupts()
 	print("PASSED interrupts")
+	blockout()
+	print("PASSED blockout")
 	quit()
 
 func motion() -> void:
@@ -167,3 +169,12 @@ func interrupts() -> void:
 	suite.player.music=true
 	suite._frames(120)
 	assert(suite.brain.state=="music" and suite._count("hit")==0)
+
+func blockout() -> void:
+	var w:=preload("res://scripts/space.gd").new()
+	w.setup(0,{})
+	var stage:=preload("res://scripts/stage.gd").new()
+	stage.setup(w)
+	assert(stage.actors.size()==w.items.size())
+	assert(w.walkable(w.start) and not w.walkable(Vector2(0,7)))
+	stage.free()

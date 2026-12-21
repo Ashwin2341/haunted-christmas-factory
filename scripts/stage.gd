@@ -1,0 +1,137 @@
+extends Node3D
+const Space:=preload("res://scripts/space.gd")
+const Builder:=preload("res://scripts/Facets.gd")
+const Models:=preload("res://scripts/EnemyModel.gd")
+const PALETTES:=[["41242b","854038","ffd598","3b3035"],["392535","ad4453","ffdda9","644453"],["263331","95603a","ffe097","504137"],["193934","872d3e","ffda8b","214744"],["254062","5b8cad","bef5ff","92b1d1"],["162e50","96273d","ffe7ac","cbdff7"]]
+var f:=Builder.new()
+var w:Space
+var env:=Environment.new()
+var actors:Dictionary={}
+var tags:Dictionary={}
+var lights:Array[OmniLight3D]=[]
+var enemy:=Models.new()
+var elapsed:=0.0
+var base:Node3D
+var lamp:OmniLight3D
+var tint:Array
+
+func v(a:Vector2,h:float=0.0)->Vector3:
+	return Vector3(a.x,h,a.y)
+
+func tag(n:Node3D,s:String,y:float,ink:String="ffe4a1",sz:int=36)->Label3D:
+	var l:=Label3D.new()
+	l.text=s
+	l.font_size=sz
+	l.pixel_size=.0065
+	l.outline_size=10
+	l.modulate=Color.from_string(ink,Color.WHITE)
+	l.position.y=y
+	l.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+	l.no_depth_test=false
+	l.visibility_range_end=9.8
+	l.double_sided=true
+	n.add_child(l)
+	return l
+
+func light(pt:Vector3,color:String,power:float,r:float)->OmniLight3D:
+	var l:=OmniLight3D.new()
+	l.light_color=Color.from_string(color,Color.WHITE)
+	l.omni_range=r
+	l.light_energy=power
+	add_child(l)
+	l.position=pt
+	return l
+
+func setup(space:Space)->void:
+	w=space
+	base=f.joint(self,Vector3.ZERO)
+	tint=PALETTES[w.index]
+	var sky:=WorldEnvironment.new()
+	sky.environment=env
+	add_child(sky)
+	env.background_mode=Environment.BG_COLOR
+	env.background_color=Color("102136")
+	env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color=Color("c1cfe3")
+	env.ambient_light_energy=.59
+	env.fog_enabled=true
+	env.fog_light_color=Color.from_string(tint[0],Color.WHITE)
+	env.fog_density=.028 if w.index<5 else .017
+	var moon:=DirectionalLight3D.new()
+	add_child(moon)
+	moon.rotation_degrees=Vector3(-52,-31,0)
+	moon.light_energy=.6
+	moon.light_color=Color("d8e4ff")
+	lamp=light(Vector3.ZERO,"fff2d0",1.35,5.2)
+	for a:Array in w.plan.areas:
+		var width:float=a[2]-a[0]
+		var depth:float=a[3]-a[1]
+		var center:=Vector3((a[0]+a[2])*.5,-.09,(a[1]+a[3])*.5)
+		f.box(base,center,Vector3(width,.17,depth),tint[3])
+		if w.index<5:
+			f.box(base,center+Vector3.UP*4.39,Vector3(width,.2,depth),tint[0])
+		if width>=6 and depth>=6 and w.index<5:
+			var lamp_pt:=center+Vector3.UP*3.99
+			f.box(base,lamp_pt,Vector3(2,.085,.36),tint[2],Vector3.ZERO,true)
+			lights.append(light(lamp_pt-Vector3.UP*.22,"ff8547" if w.index==0 else tint[2],3.8,9))
+	for key:Vector2i in w.cells:
+		var here:=Vector3(key.x+.5,-.027,key.y+.5)
+		if w.index<5:
+			f.box(base,here,Vector3(.97,.05,.97),Color.from_string(tint[3],Color.WHITE).lightened(.035 if (key.x+key.y)%2 else .095).to_html(false))
+	for r in w.walls:
+		var pt:=v(r.get_center())
+		var size:=Vector3(r.size.x,0,r.size.y)
+		var roof:=w.index==5
+		var high:=1.12 if roof else 4.27
+		f.box(base,pt+Vector3.UP*high*.5,size+Vector3.UP*high,tint[0])
+		for h:float in [.1,1.05,1.18,3.58]:
+			if roof and h>1.1:continue
+			f.box(base,pt+Vector3.UP*h,size+Vector3(.045,.072,.045),tint[1] if h!=1.18 else "b99355")
+		var axis:=Vector3.RIGHT if size.x>size.z else Vector3.BACK
+		var count:=maxi(1,int(maxf(size.x,size.z)/2))
+		for i in count:
+			var x:=pt+axis*(float(i)/count-.5)*maxf(size.x,size.z)
+			f.box(base,x+Vector3.UP*high*.5,Vector3(.21,high,.21),"271e23")
+			if not roof:
+				f.box(base,x+Vector3.UP*3.4,Vector3(.255,.13,.255),tint[2],Vector3.ZERO,true)
+	for r in w.blocks:
+		f.box(base,v(r.get_center(),.97),Vector3(r.size.x,1.94,r.size.y),tint[1])
+	if w.index<5:
+		for i in w.plan.rooms.size():
+			var pt:Vector2=[Vector2(-7,10),Vector2(-7,-9),Vector2(7,-9),Vector2(7,10)][i]
+			var n:=f.joint(self,v(pt))
+			tag(n,w.plan.rooms[i].to_upper(),3.12,tint[2],39)
+		for dx in [-1,1]:
+			f.box(base,Vector3(dx*1.32,1.7,15.74),Vector3(.22,3.4,.28),"bb9658")
+		f.box(base,Vector3(0,3.2,15.77),Vector3(2.7,.3,.22),"b99552")
+		tag(f.joint(self,Vector3(0,0,15.49)),"▲   LIFT",2.7)
+	for id:String in w.items:
+		var anchor:=f.joint(self,v(w.items[id]),id)
+		actors[id]=anchor
+		var hidden:=id.begins_with("hide")
+		var special:=w.doors.has(id)
+		var label:String=w.labels[id]
+		tags[id]=tag(anchor,label,2.07 if special or hidden else 1.62,"a7e3db" if hidden else "ffdf95",28)
+		if special:
+			var rr:Rect2=w.doors[id]
+			f.box(anchor,v(rr.get_center()-Vector2(w.items[id]),1.74),Vector3(rr.size.x,3.48,rr.size.y),"8d4e30")
+		elif hidden:
+			f.box(anchor,Vector3.UP*.8,Vector3(1.11,1.6,.66),"274645")
+			for j in [-1,1]:
+				f.box(anchor,Vector3(.26*j,.8,0),Vector3(.48,1.48,.69),"497467")
+		else:
+			fixture(anchor,id)
+	f.finish()
+	add_child(enemy)
+	enemy.setup(w.index)
+
+func fixture(n:Node3D,id:String)->void:
+	f.box(n,Vector3.UP*.46,Vector3(.71,.92,.58),"674434")
+	f.box(n,Vector3.UP*.94,Vector3(.81,.09,.66),"bf9057")
+	f.egg(n,Vector3.UP*1.2,Vector3.ONE*.115,"ffd477",7,4,true)
+
+func animate(dt:float,at:Vector3,flash:bool)->void:
+	elapsed+=dt
+	lamp.position=at
+	if lights.size() and flash:
+		lights[0].light_energy=3.65+.14*sin(elapsed*11.2)+.18*sin(elapsed*18)
