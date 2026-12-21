@@ -35,3 +35,32 @@ func recipe(parts:Array,id:String,label:String) -> bool:
 
 func refill() -> void:
 	candy=int(cfg.candies)
+
+func unlock(lock:String,key:String) -> bool:
+	if flags.has(lock) or not bag.has(key):
+		return false
+	bag.erase(key)
+	flags[key]=true
+	flags[lock]=true
+	return true
+
+func missing() -> PackedStringArray:
+	var result:=PackedStringArray()
+	var needs: Dictionary=[
+		{"part1":"Fragment I","part2":"Fragment II","part3":"Fragment III","part4":"Fragment IV","part5":"Fragment V","book":"Mira’s book","power":"Fuse and power switch"},
+		{"vial":"Unknown Enchantment I","lever":"Electrical power"},
+		{"key":"Uniform key"},
+		{"gift":"Secret present","lighter":"Lighter","keypad":"Keypad"},
+		{"ice":"Unknown Fragment VI"},
+		{"won":"Tree door"}][level]
+	for id:String in needs:
+		if not has(id):
+			result.append(needs[id])
+	return result
+
+func check_lock(id:String,entry:String) -> bool:
+	var valid:Dictionary={"box":"3725","dial":"0123","wires":"312","keypad":code}
+	if entry.is_empty() or valid.get(id,"")!=entry:
+		return false
+	flags[id]=true
+	return true

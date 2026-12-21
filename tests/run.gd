@@ -10,6 +10,8 @@ func _init() -> void:
 	print("PASSED interact")
 	inventory()
 	print("PASSED inventory")
+	locks()
+	print("PASSED locks")
 	quit()
 
 func motion() -> void:
@@ -41,3 +43,13 @@ func inventory() -> void:
 	assert(r.recipe(["frame","band"],"sling","Sling") and r.bag.size()==1)
 	r.refill()
 	assert(r.candy==5)
+
+func locks() -> void:
+	var r:=preload("res://scripts/run_state.gd").new()
+	for lock in ["box","dial","wires","keypad"]:
+		assert(not r.check_lock(lock,"8345") and not r.has(lock))
+	assert(r.check_lock("box","3725"))
+	assert(not r.unlock("kitchen","k"))
+	r.take("k","Kitchen key")
+	assert(r.unlock("kitchen","k") and not r.bag.has("k"))
+	assert(r.missing().size()==7)
