@@ -7,7 +7,7 @@ Tasks run in order. PASS refers to the named check only. Hardware and player sig
 - T03 | PASS Mapped six loops, checkpoints, gates, cover and pickups. Trace in docs/maps | Next T04
 - T04 | PASS Unique dial solution + clue order verified with tests/check.py | Next T05
 - T05 | PASS All IDs traced in docs/Inventory.md | Next T06
-- T06 | Pending | Awaiting prior task
+- T06 | PASS Reset chart in docs/Reset.md | Next T07
 - T07 | Pending | Awaiting prior task
 - T08 | Pending | Awaiting prior task
 - T09 | Pending | Awaiting prior task
