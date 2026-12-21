@@ -8,7 +8,7 @@ Tasks run in order. PASS refers to the named check only. Hardware and player sig
 - T04 | PASS Unique dial solution + clue order verified with tests/check.py | Next T05
 - T05 | PASS All IDs traced in docs/Inventory.md | Next T06
 - T06 | PASS Reset chart in docs/Reset.md | Next T07
-- T07 | Pending | Awaiting prior task
+- T07 | PASS Damage arithmetic in docs/Damage.md, tests/check.py | Next T08
 - T08 | Pending | Awaiting prior task
 - T09 | Pending | Awaiting prior task
 - T10 | Pending | Awaiting prior task
