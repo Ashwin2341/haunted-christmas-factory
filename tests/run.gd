@@ -22,6 +22,8 @@ func _init() -> void:
 	print("PASSED navigation")
 	sight()
 	print("PASSED sight")
+	sound_limits()
+	print("PASSED sound_limits")
 	quit()
 
 func motion() -> void:
@@ -124,3 +126,8 @@ func sight() -> void:
 	assert(not ai.visible(Vector2(-5,8)) and ai.visible(Vector2(-10.5,8)))
 	ai.setup(2,w,w.route)
 	assert(not ai.visible(ai.pos+ai.facing))
+
+func sound_limits() -> void:
+	var suite:=preload("res://tests/test_brain.gd").new()
+	suite._setup(2)
+	assert(suite.brain.hears(suite._noise("throw",24)) and not suite.brain.hears(suite._noise("throw",26)))
