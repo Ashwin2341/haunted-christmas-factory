@@ -16,6 +16,8 @@ func _init() -> void:
 	print("PASSED lives")
 	checkpoint()
 	print("PASSED checkpoint")
+	state_machine()
+	print("PASSED state_machine")
 	quit()
 
 func motion() -> void:
@@ -92,3 +94,8 @@ func checkpoint() -> void:
 		assert(result!=null and result.lives==2 and result.flags.glue and result.has("vial"))
 	file.erase()
 	assert(file.restore()==null)
+
+func state_machine() -> void:
+	var suite:=preload("res://tests/test_brain.gd").new()
+	suite.shared_ai()
+	assert(not suite.brain.log.is_empty())

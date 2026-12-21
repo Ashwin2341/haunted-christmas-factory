@@ -16,7 +16,7 @@ Tasks run in order. PASS refers to the named check only. Hardware and player sig
 - T12 | PASS Wrong lock attempts leave all gates closed, key spend and lift list verified | Next T13
 - T13 | PASS Six third deaths, overlapping hits and fresh lives | Next T14
 - T14 | PASS Atomic temp interruption and corrupt-primary recovery tests | Next T15
-- T15 | Pending | Awaiting prior task
+- T15 | PASS Transition log and timers in test_brain.shared_ai | Next T16
 - T16 | Pending | Awaiting prior task
 - T17 | Pending | Awaiting prior task
 - T18 | Pending | Awaiting prior task

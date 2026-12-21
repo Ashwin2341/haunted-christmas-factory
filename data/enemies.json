@@ -1,0 +1,153 @@
+{
+  "shared": {
+    "fov": 110.0,
+    "muffled": 0.5,
+    "reach": 1.2,
+    "windup": 0.4,
+    "prop": 20.0,
+    "close": 0.35,
+    "scan": 2.2,
+    "idle_min": 0.65,
+    "idle_max": 1.8,
+    "idle_chance": 0.55,
+    "reverse_chance": 0.28,
+    "search_radius": 3.5,
+    "inspection_radius": 7.0,
+    "search_dwell": 0.6,
+    "log_size": 32,
+    "repath": 1.5,
+    "inspection_distance": 1.0,
+    "search_sample": 1.4,
+    "cap_noise": 2.5,
+    "reorient": 2.7
+  },
+  "actors": [
+    {
+      "name": "Cerberus",
+      "patrol": 2.5,
+      "chase": 6.8,
+      "eat": 12.0,
+      "sight": 0.0,
+      "hearing": {},
+      "roam": 1.4
+    },
+    {
+      "name": "Gingerbread Man",
+      "patrol": 2.8,
+      "chase": 4.5,
+      "sight": 12.0,
+      "investigate": 6.0,
+      "search": 10.0,
+      "hearing": {
+        "crouch": 3.0,
+        "walk": 8.0,
+        "run": 16.0
+      },
+      "core": 3.0,
+      "oven_distance": 1.25
+    },
+    {
+      "name": "Evil Nutcracker",
+      "patrol": 2.5,
+      "chase": 3.5,
+      "sight": 0.0,
+      "investigate": 8.0,
+      "listen": 3.0,
+      "hearing": {
+        "crouch": 3.0,
+        "walk": 10.0,
+        "run": 22.0,
+        "throw": 25.0,
+        "impact": 25.0,
+        "door": 12.0
+      },
+      "avoid": 0.85
+    },
+    {
+      "name": "Evil Elf",
+      "patrol": 3.0,
+      "chase": 5.0,
+      "sight": 14.0,
+      "investigate": 8.0,
+      "search": 20.0,
+      "hearing": {
+        "crouch": 4.0,
+        "walk": 12.0,
+        "run": 20.0
+      },
+      "inspect": 2.0,
+      "to_speaker": 15.0
+    },
+    {
+      "name": "Half-Melted Snowman",
+      "patrol": 2.5,
+      "chase": 3.5,
+      "sight": 16.0,
+      "investigate": 5.0,
+      "search": 10.0,
+      "hearing": {
+        "walk": 8.0,
+        "run": 16.0
+      },
+      "min": 5.0,
+      "max": 14.0,
+      "windup": 1.2,
+      "lock": 0.4,
+      "projectile": 10.0,
+      "cooldown": 3.5,
+      "sidestep": 1.25,
+      "back_min": 0.025
+    },
+    {
+      "name": "Evil Santa",
+      "hp": 120,
+      "threshold": 60,
+      "crash_damage": 30,
+      "crash_time": 2.5,
+      "air_damage": 12,
+      "ground_damage": 10,
+      "sight": 0.0,
+      "hearing": {},
+      "flight": 7.0,
+      "near_air": 12.0,
+      "far_air": 20.0,
+      "patrol": 3.5,
+      "near_ground": 8.0,
+      "far_ground": 12.0,
+      "turn_min": 3.5,
+      "turn_max": 7.0,
+      "height": 4.8,
+      "cooldowns": {
+        "barrage": 5.0,
+        "dive": 8.0,
+        "tracking": 7.0,
+        "normal": 4.0,
+        "strong": 8.0
+      },
+      "windups": {
+        "barrage": 1.0,
+        "dive": 1.4,
+        "tracking": 1.2,
+        "normal": 0.85,
+        "strong": 1.5
+      },
+      "barrage_count": 5,
+      "spread": 7.5,
+      "flight_recovery": 1.2,
+      "projectile": 10.0,
+      "dive_speed": 9.0,
+      "recovery": 1.5,
+      "entry_grace": 2.5,
+      "roof_edge": 18.5,
+      "pull_up": 0.9,
+      "crash_height": 0.0,
+      "dive_contact": 1.2,
+      "dive_height": 0.25,
+      "dive_start": 4.5,
+      "tree_x": 0,
+      "tree_z": -15,
+      "tree_clearance": 2.8,
+      "stride": 3.0
+    }
+  ]
+}
