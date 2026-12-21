@@ -70,6 +70,7 @@ func vec(a: Array) -> Vector2:
 	return Vector2(a[0],a[1])
 
 func update(flags: Dictionary) -> void:
+	grid=null
 	doors.clear()
 	candles.clear()
 	if index==0:
@@ -151,3 +152,50 @@ func landing(p:Vector2,d:Vector2,length:float) -> Vector2:
 			break
 		last=pt
 	return last
+
+var grid:AStarGrid2D
+func bake() -> void:
+	grid=AStarGrid2D.new()
+	grid.region=Rect2i(-40,-40,87,80)
+	grid.cell_size=Vector2(.5,.5)
+	grid.diagonal_mode=AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	grid.update()
+	for x in range(-40,47):
+		for z in range(-40,40):
+			var pt:=Vector2(x,z)*.5
+			if not walkable(pt,.34) or safe(pt):
+				grid.set_point_solid(Vector2i(x,z))
+
+func nearest(pt:Vector2) -> Vector2i:
+	var origin:=Vector2i((pt*2).round())
+	for r in 16:
+		for x in range(-r,r+1):
+			for y in range(-r,r+1):
+				var q:=origin+Vector2i(x,y)
+				if grid.is_in_boundsv(q) and not grid.is_point_solid(q):
+					return q
+	return Vector2i.ZERO
+
+func navigate(a:Vector2,b:Vector2,distance:float) -> Vector2:
+	if grid==null:
+		bake()
+	var direct:=clear(a,b,.34) and walkable(b,.34)
+	for c in candles:
+		if Geometry2D.get_closest_point_to_segment(c,a,b).distance_to(c)<=float(tune.candle):
+			direct=false
+	if direct:
+		return a.move_toward(b,distance)
+	var path:=grid.get_point_path(nearest(a),nearest(b),true)
+	var to:=a
+	for k in range(mini(5,path.size()-1),-1,-1):
+		var pt:=path[k]
+		if not clear(a,pt,.3):
+			continue
+		var valid:=true
+		for c in candles:
+			if Geometry2D.get_closest_point_to_segment(c,a,pt).distance_to(c)<=float(tune.candle) and not safe(a):
+				valid=false
+		if valid:
+			to=pt
+			break
+	return a.move_toward(to,distance)

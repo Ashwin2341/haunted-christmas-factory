@@ -18,6 +18,8 @@ func _init() -> void:
 	print("PASSED checkpoint")
 	state_machine()
 	print("PASSED state_machine")
+	navigation()
+	print("PASSED navigation")
 	quit()
 
 func motion() -> void:
@@ -99,3 +101,13 @@ func state_machine() -> void:
 	var suite:=preload("res://tests/test_brain.gd").new()
 	suite.shared_ai()
 	assert(not suite.brain.log.is_empty())
+
+func navigation() -> void:
+	var w:=preload("res://scripts/space.gd").new()
+	w.setup(1,{})
+	var a:=Vector2(-11,8)
+	var b:=Vector2(-6,8)
+	for n in 180:
+		a=w.navigate(a,b,.07)
+		assert(w.walkable(a,.27))
+	assert(a.distance_to(b)<.1)
