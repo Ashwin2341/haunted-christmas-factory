@@ -28,6 +28,8 @@ func _init() -> void:
 	print("PASSED last_position")
 	hiding()
 	print("PASSED hiding")
+	interrupts()
+	print("PASSED interrupts")
 	quit()
 
 func motion() -> void:
@@ -155,3 +157,13 @@ func hiding() -> void:
 	assert(p.vector(Vector2.RIGHT,false,false,1)==Vector2.ZERO)
 	p.hide("")
 	assert(not p.sensory([],Vector2.ZERO,Vector2.INF,false,false).hidden)
+
+func interrupts() -> void:
+	var suite:=preload("res://tests/test_brain.gd").new()
+	suite._setup(3)
+	suite.player.pos=Vector2(1,0)
+	suite._frames(1)
+	assert(suite.brain.state=="attack")
+	suite.player.music=true
+	suite._frames(120)
+	assert(suite.brain.state=="music" and suite._count("hit")==0)

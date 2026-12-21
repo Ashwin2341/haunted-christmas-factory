@@ -22,7 +22,7 @@ Tasks run in order. PASS refers to the named check only. Hardware and player sig
 - T18 | PASS 24 vs 26 m and every hearing radius plus occluded half-distance | Next T19
 - T19 | PASS Silent corner, search timeout and memory clear | Next T20
 - T20 | PASS Hiding occupancy, movement and exit, actor-specific checks | Next T21
-- T21 | Pending | Awaiting prior task
+- T21 | PASS Mid-attack music cancels strike with no stale damage | Next T22
 - T22 | Pending | Awaiting prior task
 - T23 | Pending | Awaiting prior task
 - T24 | Pending | Awaiting prior task
