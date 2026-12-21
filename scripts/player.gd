@@ -21,3 +21,10 @@ func vector(input: Vector2, sprint: bool, low: bool, dt: float) -> Vector2:
 
 func noise(at: Vector2, kind: String, radius: float) -> Dictionary:
 	return {"pos":at, "time":Time.get_ticks_msec()/1000.0,"type":kind,"radius":radius}
+
+func hide(id:String) -> void:
+	hidden=id
+	speed=0.0
+
+func sensory(noises:Array, hide_position:Vector2,glue:Vector2,music:bool,protected_zone:bool) -> Dictionary:
+	return {"pos":pos,"moving":speed>.025,"hidden":hidden!="","hide_pos":hide_position,"glue":glue,"noises":noises,"music":music,"safe":protected_zone}

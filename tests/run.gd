@@ -26,6 +26,8 @@ func _init() -> void:
 	print("PASSED sound_limits")
 	last_position()
 	print("PASSED last_position")
+	hiding()
+	print("PASSED hiding")
 	quit()
 
 func motion() -> void:
@@ -145,3 +147,11 @@ func last_position() -> void:
 	assert(suite.brain.last_known==seen)
 	suite._frames(605)
 	assert(suite.brain.last_known==Vector2.INF)
+
+func hiding() -> void:
+	var p:=preload("res://scripts/player.gd").new()
+	p.hide("hide0")
+	assert(p.sensory([],Vector2.ZERO,Vector2.INF,false,false).hidden)
+	assert(p.vector(Vector2.RIGHT,false,false,1)==Vector2.ZERO)
+	p.hide("")
+	assert(not p.sensory([],Vector2.ZERO,Vector2.INF,false,false).hidden)
