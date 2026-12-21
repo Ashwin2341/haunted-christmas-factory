@@ -1,0 +1,53 @@
+## Factory progress
+
+Tasks run in order. PASS refers to the named check only. Hardware and player signoff are separate.
+
+- T01 | PASS Target sheet in docs/Target.md, verified Godot 4.8 binary | Next T02
+- T02 | Pending | Awaiting prior task
+- T03 | Pending | Awaiting prior task
+- T04 | Pending | Awaiting prior task
+- T05 | Pending | Awaiting prior task
+- T06 | Pending | Awaiting prior task
+- T07 | Pending | Awaiting prior task
+- T08 | Pending | Awaiting prior task
+- T09 | Pending | Awaiting prior task
+- T10 | Pending | Awaiting prior task
+- T11 | Pending | Awaiting prior task
+- T12 | Pending | Awaiting prior task
+- T13 | Pending | Awaiting prior task
+- T14 | Pending | Awaiting prior task
+- T15 | Pending | Awaiting prior task
+- T16 | Pending | Awaiting prior task
+- T17 | Pending | Awaiting prior task
+- T18 | Pending | Awaiting prior task
+- T19 | Pending | Awaiting prior task
+- T20 | Pending | Awaiting prior task
+- T21 | Pending | Awaiting prior task
+- T22 | Pending | Awaiting prior task
+- T23 | Pending | Awaiting prior task
+- T24 | Pending | Awaiting prior task
+- T25 | Pending | Awaiting prior task
+- T26 | Pending | Awaiting prior task
+- T27 | Pending | Awaiting prior task
+- T28 | Pending | Awaiting prior task
+- T29 | Pending | Awaiting prior task
+- T30 | Pending | Awaiting prior task
+- T31 | Pending | Awaiting prior task
+- T32 | Pending | Awaiting prior task
+- T33 | Pending | Awaiting prior task
+- T34 | Pending | Awaiting prior task
+- T35 | Pending | Awaiting prior task
+- T36 | Pending | Awaiting prior task
+- T37 | Pending | Awaiting prior task
+- T38 | Pending | Awaiting prior task
+- T39 | Pending | Awaiting prior task
+- T40 | Pending | Awaiting prior task
+- T41 | Pending | Awaiting prior task
+- T42 | Pending | Awaiting prior task
+- T43 | Pending | Awaiting prior task
+- T44 | Pending | Awaiting prior task
+- T45 | Pending | Awaiting prior task
+- T46 | Pending | Awaiting prior task
+- T47 | Pending | Awaiting prior task
+- T48 | Pending | Awaiting prior task
+- T49 | Pending | Awaiting prior task
