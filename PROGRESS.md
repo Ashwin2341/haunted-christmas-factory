@@ -4,7 +4,7 @@ Tasks run in order. PASS refers to the named check only. Hardware and player sig
 
 - T01 | PASS Target sheet in docs/Target.md, verified Godot 4.8 binary | Next T02
 - T02 | PASS Read-through from parcel to credits, mystery isolated in assembly | Next T03
-- T03 | Pending | Awaiting prior task
+- T03 | PASS Mapped six loops, checkpoints, gates, cover and pickups. Trace in docs/maps | Next T04
 - T04 | Pending | Awaiting prior task
 - T05 | Pending | Awaiting prior task
 - T06 | Pending | Awaiting prior task
