@@ -10,7 +10,7 @@ Tasks run in order. PASS refers to the named check only. Hardware and player sig
 - T06 | PASS Reset chart in docs/Reset.md | Next T07
 - T07 | PASS Damage arithmetic in docs/Damage.md, tests/check.py | Next T08
 - T08 | PASS Clean folder import and three-frame headless launch via build.sh | Next T09
-- T09 | Pending | Awaiting prior task
+- T09 | PASS One second at each stance and zero input, tests/run.gd | Next T10
 - T10 | Pending | Awaiting prior task
 - T11 | Pending | Awaiting prior task
 - T12 | Pending | Awaiting prior task
