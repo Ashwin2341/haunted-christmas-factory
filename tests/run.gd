@@ -8,6 +8,8 @@ func _init() -> void:
 	print("PASSED motion")
 	interact()
 	print("PASSED interact")
+	inventory()
+	print("PASSED inventory")
 	quit()
 
 func motion() -> void:
@@ -29,3 +31,13 @@ func interact() -> void:
 	assert(w.slide(Vector2(-1,7),Vector2(4,0)).x<0)
 	w.items.fake=Vector2(1,7)
 	assert(w.nearby(Vector2(-1,7),Vector2.RIGHT,["fake"])=="")
+
+func inventory() -> void:
+	var r:=preload("res://scripts/run_state.gd").new()
+	assert(r.take("frame","frame"))
+	assert(not r.take("frame","frame"))
+	assert(not r.recipe(["frame","band"],"sling","Sling") and r.bag.has("frame"))
+	r.take("band","Band")
+	assert(r.recipe(["frame","band"],"sling","Sling") and r.bag.size()==1)
+	r.refill()
+	assert(r.candy==5)
