@@ -20,6 +20,8 @@ func _init() -> void:
 	print("PASSED state_machine")
 	navigation()
 	print("PASSED navigation")
+	sight()
+	print("PASSED sight")
 	quit()
 
 func motion() -> void:
@@ -111,3 +113,14 @@ func navigation() -> void:
 		a=w.navigate(a,b,.07)
 		assert(w.walkable(a,.27))
 	assert(a.distance_to(b)<.1)
+
+func sight() -> void:
+	var w:=preload("res://scripts/space.gd").new()
+	w.setup(1,{})
+	var ai:=preload("res://scripts/brain.gd").new()
+	ai.setup(1,w,w.route)
+	ai.pos=Vector2(-11,8)
+	ai.facing=Vector2.RIGHT
+	assert(not ai.visible(Vector2(-5,8)) and ai.visible(Vector2(-10.5,8)))
+	ai.setup(2,w,w.route)
+	assert(not ai.visible(ai.pos+ai.facing))
