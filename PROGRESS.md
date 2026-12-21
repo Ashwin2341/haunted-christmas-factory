@@ -20,7 +20,7 @@ Tasks run in order. PASS refers to the named check only. Hardware and player sig
 - T16 | PASS Grid routing around storage crate with continuous clearance | Next T17
 - T17 | PASS Actual crate occlusion, view cone and blind hunter | Next T18
 - T18 | PASS 24 vs 26 m and every hearing radius plus occluded half-distance | Next T19
-- T19 | Pending | Awaiting prior task
+- T19 | PASS Silent corner, search timeout and memory clear | Next T20
 - T20 | Pending | Awaiting prior task
 - T21 | Pending | Awaiting prior task
 - T22 | Pending | Awaiting prior task

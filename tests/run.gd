@@ -24,6 +24,8 @@ func _init() -> void:
 	print("PASSED sight")
 	sound_limits()
 	print("PASSED sound_limits")
+	last_position()
+	print("PASSED last_position")
 	quit()
 
 func motion() -> void:
@@ -131,3 +133,15 @@ func sound_limits() -> void:
 	var suite:=preload("res://tests/test_brain.gd").new()
 	suite._setup(2)
 	assert(suite.brain.hears(suite._noise("throw",24)) and not suite.brain.hears(suite._noise("throw",26)))
+
+func last_position() -> void:
+	var suite:=preload("res://tests/test_brain.gd").new()
+	suite._setup(1)
+	suite._frames(1)
+	var seen:=suite.brain.last_known
+	suite.world.wall=true
+	suite.player.pos=Vector2(8,2)
+	suite._frames(60)
+	assert(suite.brain.last_known==seen)
+	suite._frames(605)
+	assert(suite.brain.last_known==Vector2.INF)
