@@ -14,6 +14,8 @@ func _init() -> void:
 	print("PASSED locks")
 	lives()
 	print("PASSED lives")
+	checkpoint()
+	print("PASSED checkpoint")
 	quit()
 
 func motion() -> void:
@@ -71,3 +73,22 @@ func lives() -> void:
 	for item in ["part1","part2","part3","part4","part5","book","power"]:
 		r.flags[item]=true
 	assert(r.travel() and r.lives==3)
+
+func checkpoint() -> void:
+	var file:=preload("res://scripts/archive.gd").new()
+	file.path="user://test_checkpoint.json"
+	file.erase()
+	var r:=preload("res://scripts/run_state.gd").new()
+	r.flags.glue=true
+	r.take("vial","Spell")
+	assert(file.save(r))
+	r.lose()
+	assert(file.save(r))
+	for suffix:String in [".tmp",""]:
+		var out:=FileAccess.open(file.path+suffix,FileAccess.WRITE)
+		out.store_string("{")
+		out.close()
+		var result:=file.restore()
+		assert(result!=null and result.lives==2 and result.flags.glue and result.has("vial"))
+	file.erase()
+	assert(file.restore()==null)
