@@ -12,6 +12,8 @@ func _init() -> void:
 	print("PASSED inventory")
 	locks()
 	print("PASSED locks")
+	lives()
+	print("PASSED lives")
 	quit()
 
 func motion() -> void:
@@ -53,3 +55,19 @@ func locks() -> void:
 	r.take("k","Kitchen key")
 	assert(r.unlock("kitchen","k") and not r.bag.has("k"))
 	assert(r.missing().size()==7)
+
+func lives() -> void:
+	var r:=preload("res://scripts/run_state.gd").new()
+	for level in 6:
+		r.level=level
+		r.flags.fixture=true
+		assert(not r.lose() and r.lives==2)
+		assert(not r.lose() and r.lives==2)
+		r.grace=0
+		assert(not r.lose() and r.lives==1)
+		r.grace=0
+		assert(r.lose() and r.level==0 and r.flags.is_empty() and r.lives==3)
+	r.lives=1
+	for item in ["part1","part2","part3","part4","part5","book","power"]:
+		r.flags[item]=true
+	assert(r.travel() and r.lives==3)

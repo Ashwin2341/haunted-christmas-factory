@@ -14,7 +14,7 @@ Tasks run in order. PASS refers to the named check only. Hardware and player sig
 - T10 | PASS Focus, wall occlusion, throw placement and swept movement | Next T11
 - T11 | PASS Unique inventory, recipe rollback and candy cap | Next T12
 - T12 | PASS Wrong lock attempts leave all gates closed, key spend and lift list verified | Next T13
-- T13 | Pending | Awaiting prior task
+- T13 | PASS Six third deaths, overlapping hits and fresh lives | Next T14
 - T14 | Pending | Awaiting prior task
 - T15 | Pending | Awaiting prior task
 - T16 | Pending | Awaiting prior task

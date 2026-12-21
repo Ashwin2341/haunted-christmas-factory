@@ -64,3 +64,36 @@ func check_lock(id:String,entry:String) -> bool:
 		return false
 	flags[id]=true
 	return true
+
+func lose() -> bool:
+	if grace>0:
+		return false
+	lives-=1
+	grace=cfg.grace
+	warmth=cfg.revive
+	if lives<=0:
+		reset()
+		return true
+	return false
+
+func reset() -> void:
+	level=0
+	bag.clear()
+	flags.clear()
+	notes.clear()
+	lives=int(cfg.lives)
+	warmth=cfg.warmth
+	thaw=0.0
+	phase=0
+	grace=0.0
+	code=""
+	candy=0
+
+func travel() -> bool:
+	if not missing().is_empty() or level>=5:
+		return false
+	level+=1
+	lives=int(cfg.lives)
+	grace=0
+	warmth=cfg.warmth
+	return true
