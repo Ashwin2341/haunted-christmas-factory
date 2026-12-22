@@ -32,6 +32,8 @@ func _init() -> void:
 	print("PASSED interrupts")
 	blockout()
 	print("PASSED blockout")
+	cells()
+	print("PASSED cells")
 	quit()
 
 func motion() -> void:
@@ -178,3 +180,11 @@ func blockout() -> void:
 	assert(stage.actors.size()==w.items.size())
 	assert(w.walkable(w.start) and not w.walkable(Vector2(0,7)))
 	stage.free()
+
+func cells() -> void:
+	var q:=preload("res://scripts/quests.gd").new()
+	q.r=preload("res://scripts/run_state.gd").new()
+	for id in ["draw1","draw2","draw3","draw4"]: q.cells(id)
+	assert(q.r.notes.size()==4)
+	q.answer("box","3725")
+	assert(q.r.has("kitchen_key") and q.reading==q.RIDDLE)
