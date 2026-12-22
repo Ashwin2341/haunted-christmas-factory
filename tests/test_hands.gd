@@ -18,6 +18,11 @@ func _initialize() -> void:
 					assert(m._right.position.is_finite())
 					for name_id in m._tools:
 						assert(m._tools[name_id].visible == (name_id==tool))
+	m.flashing=false
+	m.equip("cannon")
+	m.play("fire")
+	m.animate(.01,0)
+	assert(not m._flash.visible)
 	print("PASS seven tools over five actions at each FOV")
 	cam.free()
 	quit()

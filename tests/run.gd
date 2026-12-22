@@ -70,6 +70,8 @@ func _init() -> void:
 	print("PASSED boss")
 	final_hit()
 	print("PASSED final_hit")
+	aim_sweep()
+	print("PASSED aim_sweep")
 	quit()
 
 func motion() -> void:
@@ -301,7 +303,11 @@ func toys() -> void:
 	q.w=preload("res://scripts/space.gd").new()
 	q.w.setup(2,{})
 	q.r.level=2
-	for id in ["pot","cabkey","cabinet","vat"]:q.use(id,Vector2.ZERO)
+	q.ai=preload("res://scripts/brain.gd").new()
+	q.ai.setup(2,q.w,q.w.route)
+	for id in ["pot","cabkey","cabinet","vat"]:
+		q.use(id,Vector2.ZERO)
+		if id=="cabinet":assert(q.effect=="door" and q.noise_radius==12)
 	assert(q.r.has("adhesive"))
 	preload("res://tests/test_brain.gd").new().middle()
 
@@ -440,3 +446,22 @@ func final_hit() -> void:
 		assert(s.brain.shoot(true) and s.brain.hp==hp)
 	s._frames(300)
 	assert(s.brain.state=="dead" and s._count("defeat")==1)
+
+func aim_sweep() -> void:
+	var shots:=preload("res://scripts/shots.gd").new()
+	var w:=preload("res://scripts/space.gd").new()
+	w.setup(1,{})
+	var target:=Vector3(9,1.35,7)
+	for n in range(20,81):
+		for y in [1.35,.64]:
+			var at:=Vector3(9-n*.1,1.62,7)
+			var v:=at.direction_to(Vector3(9,y,7))*float(w.tune.candy_speed)
+			var ball:=MeshInstance3D.new()
+			root.add_child(ball)
+			shots.add(ball,at,v,"candy")
+			var hits:Array[String]=[]
+			for k in 20:hits.append_array(shots.tick(1.0/60,w,Vector3.ZERO,target))
+			assert(hits==["core" if y>1.0 else "body"],"aim at %s m, y %s, got %s" % [n*.1,y,hits])
+	w=preload("res://scripts/space.gd").new()
+	w.setup(4,{})
+	for point in w.route:assert(w.walkable(point) and not w.safe(point))

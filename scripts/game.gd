@@ -38,6 +38,10 @@ var toss_end:Vector3
 var toss_elapsed:=0.0
 
 func _ready()->void:
+	var verify:=DisplayServer.get_name()=="headless" and "--factory-test" in OS.get_cmdline_user_args()
+	if verify:
+		auto_test=true
+		call_deferred("verify_run")
 	add_child(fade)
 	fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	fade.color=Color(0,0,0,0)
@@ -49,8 +53,18 @@ func _ready()->void:
 	audio.setup()
 	audio.volumes(ui.settings)
 	if auto_test:
-		archive.path="user://qa_slot.json"
+		archive.path="user://qa_slot_%s.json" % OS.get_process_id()
 	menu()
+
+func verify_run()->void:
+	set_physics_process(false)
+	var bot:RefCounted=load("res://scripts/rehearsal.gd").new()
+	var success:bool=bot.call("play",self)
+	archive.erase()
+	clear_scene()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	get_tree().quit(0 if success else 1)
 
 func clear_scene()->void:
 	shots.clear()
@@ -176,6 +190,7 @@ func end_film()->void:
 
 func settings()->void:
 	camera.fov=ui.settings.fov
+	hands.flashing=ui.settings.flash
 	stage.env.ambient_light_energy=.62*float(ui.settings.brightness)
 
 func build_floor()->void:
@@ -275,6 +290,9 @@ func interact(id:String)->void:
 
 func outcome()->void:
 	if q.effect=="melt":shots.clear()
+	if q.effect=="light" and world.safe(pl.pos):
+		run.warmth=run.cfg.warmth
+		q.penalty=0
 	if q.kind=="assembly":
 		pl.pos=Vector2(0,-9.75)
 		pl.yaw=0
@@ -567,6 +585,7 @@ func projectiles(dt:float)->void:
 
 func ammo()->String:
 	if run.level==5 and run.phase>0:return "Recharging   %.1fs" % reload_time if reload_time>0 else ui.hint("use")+"   Fire    •    Unlimited"
+	if run.level==2 and q.glue!=Vector2.INF and not run.has("trapped"):return ui.hint("throw_prop")+"   Throw a toy"
 	if q.music>0:return "Carol   •   %ds" % ceili(q.music)
 	if q.cooldown>0:return "Music ready in %ds" % ceili(q.cooldown)
 	if tool()=="meatloaf":return ui.hint("throw_prop")+"   Throw meatloaf"

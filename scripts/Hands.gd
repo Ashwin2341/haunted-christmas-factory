@@ -17,6 +17,7 @@ var _right: Node3D
 var _left: Node3D
 var _flame: Node3D
 var _flash: Node3D
+var flashing:=true
 var _drum: Node3D
 var _elastic: Node3D
 var _nozzle: Node3D
@@ -191,7 +192,7 @@ func animate(delta: float, speed: float) -> void:
 	_right.rotation = Vector3(0.047*_pace-0.22*_change-1.89*pour_blend-0.743*throw_blend-0.242*light_blend+0.582*kick,0.201+0.241*reach,-0.065-0.312*pour_blend)
 	_flame.scale = Vector3(1,0.933+0.09*sin(_clock*18)+0.57*light_blend,1)
 	_flame.rotation.z = 0.142*sin(_clock*13)+0.208*light_blend
-	_flash.visible = _action == "fire" and _phase < 0.195
+	_flash.visible = flashing and _action == "fire" and _phase < 0.195
 	_nozzle.visible = pour_blend>0.704
 	_drum.rotation.z = _clock*0.243+kick
 	_elastic.scale.z = 1.0-1.39*kick

@@ -28,8 +28,13 @@ func tick(dt:float,w:Space,hero:Vector3,target:Vector3)->Array[String]:
 						result.append("core")
 						remove=true
 					elif absf(delta.y)<1.12 and Vector2(delta.x,delta.z).length()<.61:
-						result.append("body")
-						remove=true
+						# A frame can stop inside the outer body just short of the core.
+						# Wait for actual intersection if this ray is still approaching it.
+						var along:Vector3=(b-a).normalized()
+						var remaining:float=(target-b).dot(along)
+						if remaining<=0 or target.distance_to(b+along*remaining)>float(w.tune.core):
+							result.append("body")
+							remove=true
 				elif (delta/Vector3(.92,1.42,.92)).length()<=1:
 					result.append("cannon")
 					remove=true

@@ -205,10 +205,13 @@ func goal()->String:
 		if not r.has("box"):return "Find the four drawings and open the box in the west cells."
 		if not r.has("kitchen"):return "Use the kitchen key in the east wing."
 		if not r.has("stove"):return "Search behind the stove for a key."
-		if not r.has("bait") and bait==Vector2.INF and not r.has("door"):return "Find the fridge key and take meatloaf."
+		if not r.has("bait") and bait==Vector2.INF and not r.has("door"):
+			return "Refetch meatloaf from the fridge." if r.has("open_fridge") else "Find the fridge key and take meatloaf."
 		if not r.has("dial"):return "Set the four dials in the northwest room."
 		if not r.has("fuse"):return "Recover the fuse near the dials."
-		if not r.has("door"):return "Throw meatloaf inside the hound room. Cross the arc."
+		if not r.has("door"):
+			if bait!=Vector2.INF:return "Cross while the hound is distracted. Open the east door."
+			return "Throw meatloaf inside the hound room. Cross the arc."
 		if not r.has("book"):return "Read Mira’s book in the chamber."
 		if r.missing().size()>(0 if r.has("power") else 1):return "Find the five fragments. Open the shortcut."
 		if not r.has("power"):return "Fit the fuse and switch on the lift."
