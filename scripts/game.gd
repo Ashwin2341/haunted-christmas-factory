@@ -37,6 +37,10 @@ var toss_end:Vector3
 var toss_elapsed:=0.0
 
 func _ready()->void:
+	add_child(fade)
+	fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	fade.color=Color(0,0,0,0)
+	fade.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	add_child(ui)
 	ui.setup("user://test_prefs.json" if auto_test else "user://factory_preferences.json")
 	ui.command.connect(_command)
@@ -65,6 +69,7 @@ func clear_scene()->void:
 	focus=""
 
 func menu()->void:
+	fade.color.a=0
 	clear_scene()
 	film=""
 	outer=Exterior.new()
@@ -118,6 +123,10 @@ func frame(dt:float)->void:
 		"opening":
 			lines=q.story.opening
 			duration=run.cfg.opening
+		"ending":
+			lines=q.story.end
+			duration=run.cfg.ending
+			fade.color.a=clampf(elapsed/3,0,1)
 		"assembly":
 			lines=q.story.assembly
 			duration=run.cfg.assembly
@@ -139,11 +148,14 @@ func frame(dt:float)->void:
 				build_floor()
 			elif outer:outer.beat(part)
 			if part==2:audio.play("bang")
-		ui.show_panel("film",{"title":{"opening":"CHRISTMAS EVE","lift":"THE LIFT","assembly":"THE SEAL"}[film],"text":lines[part],"skip":true})
+		ui.show_panel("film",{"title":{"opening":"CHRISTMAS EVE","lift":"THE LIFT","assembly":"THE SEAL","ending":"CHRISTMAS MORNING"}[film],"text":lines[part],"skip":true})
 
 func end_film()->void:
 	var was:=film
 	film=""
+	if was=="ending":
+		ui.show_panel("end")
+		return
 	if was=="assembly":
 		run.phase=1
 		run.take("weapon","Enchanted Hand Cannon")
@@ -189,6 +201,9 @@ func build_floor()->void:
 	hands.setup()
 	settings()
 	refresh()
+	if run.level==5 and run.has("won"):
+		dead_time=3
+		unseal()
 	audio.ambience(run.level,false,false)
 	ui.show_panel("play")
 	sync(0)
@@ -326,6 +341,7 @@ func throw_tick(dt:float)->void:
 
 func _unhandled_input(event:InputEvent)->void:
 	if ui.mode!="play" or not stage:return
+	if ai.state=="crash":return
 	if event is InputEventMouseMotion:
 		pl.look(event.relative*float(ui.settings.sensitivity))
 	if event is InputEventKey and event.pressed and not event.echo and OS.is_debug_build():
@@ -387,6 +403,12 @@ func consume()->void:
 			"cue":cue(e.sound,e.text)
 			"hit":hurt(ai.config.name)
 			"defeat":
+				if run.level==5:
+					run.flags.won=true
+					shots.clear()
+					unseal()
+					audio.play("warm")
+					store()
 				if run.level==1:
 					run.flags.defeated=true
 					ui.toast("The core shatters. Collect the sealed vial.")
@@ -428,6 +450,11 @@ func _physics_process(dt:float)->void:
 	q.tick(dt)
 	audio.ambience(run.level,q.music>0,(run.level==4 and run.has("torch")) or run.has("won"))
 	movement(dt)
+	if run.level==5 and run.has("won") and absf(pl.pos.x)<1.11 and pl.pos.y< -13.15:
+		archive.erase()
+		audio.play("warm")
+		cinema("ending")
+		return
 	throw_tick(dt)
 	projectiles(dt)
 	var warm_before:=run.warmth
@@ -518,3 +545,13 @@ func incoming(e:Dictionary)->void:
 	var size:=.39 if e.kind=="strong" else .18
 	var ball:=orb(at,size,"ffb595" if e.kind=="strong" else "d4faff")
 	shots.add(ball,at,at.direction_to(end)*float(e.speed),e.kind,end)
+
+var fade:=ColorRect.new()
+func unseal()->void:
+	ai.state="dead"
+	ai.hp=0
+	world.blocks.remove_at(0)
+	world.blocks.append(Rect2(-2,-17,4,3))
+	refresh()
+	stage.light(Vector3(0,2,-11.7),"fff9ac",6,10)
+	ui.toast("The storm fades. Enter the glowing tree.")

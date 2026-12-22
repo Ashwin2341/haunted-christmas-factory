@@ -68,6 +68,8 @@ func _init() -> void:
 	print("PASSED seal")
 	boss()
 	print("PASSED boss")
+	final_hit()
+	print("PASSED final_hit")
 	quit()
 
 func motion() -> void:
@@ -429,3 +431,12 @@ func seal() -> void:
 
 func boss() -> void:
 	preload("res://tests/test_brain.gd").new().winter()
+
+func final_hit() -> void:
+	var s:=preload("res://tests/test_brain.gd").new()
+	s._setup(5)
+	s.brain.start_boss(2)
+	for hp in [20,10,0]:
+		assert(s.brain.shoot(true) and s.brain.hp==hp)
+	s._frames(300)
+	assert(s.brain.state=="dead" and s._count("defeat")==1)
