@@ -115,3 +115,16 @@ func machine(id:String)->void:
 				r.flags.power=true
 				say("Power restored.","door")
 			else:fail("A fuse is missing. Check the Punishment Room.")
+
+func toss(at:Vector2)->void:
+	begin()
+	if r.level==0 and r.bag.has("bait"):
+		r.bag.erase("bait")
+		if Rect2(1,-13,12,12).has_point(at) and w.walkable(at):
+			bait=at
+			ai.distract(at)
+			say("The hound follows the meatloaf.","throw")
+		else:fail("Throw inside the hound room. There’s more in the fridge.")
+	else:
+		noise_radius=r.cfg.prop
+		say("Loose part thrown.","throw")

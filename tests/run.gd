@@ -40,6 +40,8 @@ func _init() -> void:
 	print("PASSED fuse")
 	territory()
 	print("PASSED territory")
+	bait()
+	print("PASSED bait")
 	quit()
 
 func motion() -> void:
@@ -216,3 +218,19 @@ func territory() -> void:
 	w.setup(0,{})
 	assert(w.territory(Vector2(8.01,-7)) and not w.territory(Vector2(7.99,-7)))
 	preload("res://tests/test_brain.gd").new().basement()
+
+func bait() -> void:
+	var q:=preload("res://scripts/quests.gd").new()
+	q.r=preload("res://scripts/run_state.gd").new()
+	q.w=preload("res://scripts/space.gd").new()
+	q.w.setup(0,{})
+	q.ai=preload("res://scripts/brain.gd").new()
+	q.ai.setup(0,q.w,q.w.route)
+	q.kitchen("drawer")
+	q.kitchen("fridge")
+	q.toss(Vector2(-7,7))
+	assert(not q.r.has("bait"))
+	q.kitchen("fridge")
+	q.toss(q.ai.pos)
+	q.ai.tick(.01,{"pos":Vector2.ZERO,"hidden":false})
+	assert(q.ai.state=="eat" and q.ai.timer==12.0)
