@@ -42,7 +42,7 @@ Tasks run in order. PASS refers to the named check only. Hardware and player sig
 - T38 | PASS Three initial and four lightable candles with instant recovery | Next T39
 - T39 | PASS Torch override during windup, ice after 8 seconds, one final pickup | Next T40
 - T40 | PASS Assembly needs six fragments plus spell, locked after reveal | Next T41
-- T41 | Pending | Awaiting prior task
+- T41 | PASS All three air attacks, no repeats, invulnerable crash and both phase retries | Next T42
 - T42 | Pending | Awaiting prior task
 - T43 | Pending | Awaiting prior task
 - T44 | Pending | Awaiting prior task

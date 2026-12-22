@@ -174,10 +174,12 @@ func build_floor()->void:
 	pl.yaw=PI*.5 if run.level!=5 else 0.0
 	q=Quests.new()
 	q.setup(run,world,ai)
+	if run.level==5 and run.phase>0:ai.start_boss(run.phase)
 	stage=Stage.new()
 	add_child(stage)
 	stage.setup(world)
 	if run.level==0:stage.mark_guard()
+	if run.level==5:stage.enemy.set_grounded(run.phase==2)
 	camera=Camera3D.new()
 	stage.add_child(camera)
 	camera.near=.025
@@ -374,6 +376,14 @@ func consume()->void:
 	for e:Dictionary in ai.events:
 		match e.type:
 			"shoot":incoming(e)
+			"crash":
+				shots.clear()
+				run.phase=2
+				store()
+				ui.toast(q.story.crash[0])
+			"ground":
+				stage.enemy.set_grounded(true)
+				ui.toast(q.story.crash[1])
 			"cue":cue(e.sound,e.text)
 			"hit":hurt(ai.config.name)
 			"defeat":
@@ -409,6 +419,11 @@ func _physics_process(dt:float)->void:
 		frame(dt)
 		return
 	if ui.mode!="play" or not stage:return
+	if ai.state=="crash":
+		ai.tick(dt,pl.sensory([],Vector2.INF,Vector2.INF,false,false))
+		consume()
+		sync(dt)
+		return
 	run.grace=maxf(0,run.grace-dt)
 	q.tick(dt)
 	audio.ambience(run.level,q.music>0,(run.level==4 and run.has("torch")) or run.has("won"))
@@ -443,13 +458,17 @@ func sync(dt:float)->void:
 	stage.enemy.position=stage.v(ai.pos,ai.height)
 	stage.enemy.rotation.y=atan2(-ai.facing.x,-ai.facing.y)
 	stage.enemy.animate(dt,ai.state,ai.progress,ai.speed)
+	if ai.state=="crash":
+		camera.position=stage.enemy.position+Vector3(0,3.5,8)
+		camera.look_at(stage.enemy.position+Vector3.UP*1.35)
+		hands.visible=false
 	focus=world.nearby(pl.pos,direction(),choices)
 	var prompt:="" if focus=="" else ui.hint("interact")+"   "+str(world.labels[focus])
 	if pl.hidden!="":prompt=ui.hint("interact")+"   Leave hiding place"
 	var debug:=""
 	if OS.is_debug_build() and debug_view:
 		debug="F3     1–6 skip   %s   %s\nSeen %s  timer %.1f   sight %s\nHearing %s  •  position %s" % [ai.state,ai.cause,ai.last_known,ai.timer,ai.config.sight,ai.config.hearing,pl.pos.round()]
-	ui.hud({"title":world.plan.title,"lives":run.lives,"objective":q.goal(),"prompt":prompt,"warmth":run.warmth if run.level==4 else -1,"ammo":ammo(),"hp":-1,"hidden":pl.hidden!="","debug":debug,"cross":true})
+	ui.hud({"title":world.plan.title,"lives":run.lives,"objective":q.goal(),"prompt":prompt,"warmth":run.warmth if run.level==4 else -1,"ammo":ammo(),"hp":ai.hp if ai.phase>0 else -1,"hidden":pl.hidden!="","debug":debug,"cross":true})
 
 var shots:=preload("res://scripts/shots.gd").new()
 func fire()->void:
@@ -486,6 +505,7 @@ func projectiles(dt:float)->void:
 		else:hurt("Hit by a rooftop attack")
 
 func ammo()->String:
+	if run.level==5 and run.phase>0:return "Recharging   %.1fs" % reload_time if reload_time>0 else ui.hint("use")+"   Fire    •    Unlimited"
 	if q.music>0:return "Carol   •   %ds" % ceili(q.music)
 	if q.cooldown>0:return "Music ready in %ds" % ceili(q.cooldown)
 	if tool()=="meatloaf":return ui.hint("throw_prop")+"   Throw meatloaf"

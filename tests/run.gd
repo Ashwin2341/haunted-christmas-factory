@@ -66,6 +66,8 @@ func _init() -> void:
 	print("PASSED thaw")
 	seal()
 	print("PASSED seal")
+	boss()
+	print("PASSED boss")
 	quit()
 
 func motion() -> void:
@@ -424,3 +426,6 @@ func seal() -> void:
 	assert(q.kind=="assembly")
 	q.r.phase=1
 	assert(not q.active("tree"))
+
+func boss() -> void:
+	preload("res://tests/test_brain.gd").new().winter()
