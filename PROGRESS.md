@@ -38,7 +38,7 @@ Tasks run in order. PASS refers to the named check only. Hardware and player sig
 - T34 | PASS Remote pairing, music, cooldown and interrupted chase and inspection | Next T35
 - T35 | PASS Random four digits, joint lighter reward and passcode retry | Next T36
 - T36 | PASS Cold drains 99 in 30 seconds, life loss and spawn recovery | Next T37
-- T37 | Pending | Awaiting prior task
+- T37 | PASS Locked aim 0.4 seconds before release, drain penalty expiration | Next T38
 - T38 | Pending | Awaiting prior task
 - T39 | Pending | Awaiting prior task
 - T40 | Pending | Awaiting prior task

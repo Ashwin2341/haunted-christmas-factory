@@ -58,6 +58,8 @@ func _init() -> void:
 	print("PASSED parcel")
 	warmth()
 	print("PASSED warmth")
+	snowball()
+	print("PASSED snowball")
 	quit()
 
 func motion() -> void:
@@ -350,3 +352,22 @@ func warmth() -> void:
 	assert(r.lives==2 and r.warmth==60)
 	q.climate(.1,w.start)
 	assert(r.warmth==100)
+
+func snowball() -> void:
+	var w:=preload("res://scripts/space.gd").new()
+	w.setup(4,{})
+	var q:=preload("res://scripts/quests.gd").new()
+	q.w=w
+	q.r=preload("res://scripts/run_state.gd").new()
+	q.r.level=4
+	q.r.warmth=90
+	q.penalty=6.0
+	q.climate(6,Vector2(11,-10))
+	assert(is_equal_approx(q.r.warmth,50.4) and q.penalty==0)
+	var suite:=preload("res://tests/test_brain.gd").new()
+	suite._setup(4)
+	suite.player.pos=Vector2(8,0)
+	suite._frames(49)
+	suite.player.pos=Vector2(8,3)
+	suite._frames(24)
+	assert(suite.brain.events.back().target==Vector2(8,0))

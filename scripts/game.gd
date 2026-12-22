@@ -334,6 +334,7 @@ func cue(sound:String,text:String)->void:
 func consume()->void:
 	for e:Dictionary in ai.events:
 		match e.type:
+			"shoot":incoming(e)
 			"cue":cue(e.sound,e.text)
 			"hit":hurt(ai.config.name)
 			"defeat":
@@ -447,3 +448,10 @@ func ammo()->String:
 	if tool()=="meatloaf":return ui.hint("throw_prop")+"   Throw meatloaf"
 	if tool()=="slingshot":return "%s Throw     %s Fire    •    %d / 5" % [ui.hint("throw_prop"),ui.hint("use"),run.candy]
 	return ""
+
+func incoming(e:Dictionary)->void:
+	var at:=stage.v(ai.pos,ai.height+1.62)
+	var end:=stage.v(e.target,1.1)
+	var size:=.39 if e.kind=="strong" else .18
+	var ball:=orb(at,size,"ffb595" if e.kind=="strong" else "d4faff")
+	shots.add(ball,at,at.direction_to(end)*float(e.speed),e.kind,end)
