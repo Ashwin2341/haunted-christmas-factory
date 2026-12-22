@@ -1,0 +1,25 @@
+THE HAUNTED CHRISTMAS FACTORY
+Single-player horror escape game
+
+Play from a release package
+Extract the whole ZIP to a new folder. No Godot editor, account or internet
+connection is needed to play.
+
+On macOS 13 or newer with Apple Silicon, open HauntedChristmasFactory.app.
+The local build is signed ad hoc. It has no Developer ID or notarization.
+On Windows x86-64, start HauntedChristmasFactory.exe with
+HauntedChristmasFactory.pck beside it. The Windows build is unsigned.
+
+If your computer disallows the package, the supplied source can also run
+from project.godot in the official Godot 4.8 standard editor.
+
+First run
+Choose New game. Use WASD to move and the mouse to look. Press E near an
+object, G to throw, Tab for the journal and Esc to pause. On a controller,
+use both sticks, A to interact, X to throw, Y for the journal and Start
+to pause. Settings includes bindings, captions and control sensitivities.
+
+Choose Continue to return to the current floor entrance. Three deaths
+on a single floor end the run. A new game replaces existing run progress.
+
+The engine's copyright and license notices are in ENGINE-NOTICES.txt.

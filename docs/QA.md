@@ -40,3 +40,7 @@ The headless soak on the build host ran 18,000 fixed ticks per floor, totalling 
 |Terrace|0.0061|0.030|2.526|
 
 The longest steps included navigation grid creation. No measured step exceeded 16.67 ms in this run. The 60 FPS display target is unverified. The build environment could not launch a graphical Godot window. See PLAYTEST.md for real screens, input devices, audible localization, accessibility, difficulty, comfort, stability and enjoyment. Save interruption is simulated with truncated files. A real process interruption during a write and OS-level power loss still need device testing.
+
+## Package checks
+
+After export, both ZIPs passed decompression checks. A second extraction outside the project loaded the arm64 app and its ad hoc signature passed strict verification. Its executable completed the headless New Game to credits journey. The x86-64 Windows GUI binary was identified and its sibling data pack completed that journey on the Mac host. Both reported the same 61 interactions and 622.8 metres. No Windows executable was run.

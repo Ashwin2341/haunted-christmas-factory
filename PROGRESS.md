@@ -50,4 +50,8 @@ Tasks run in order. PASS refers to the named check only. Hardware and player sig
 - T46 | PASS simulated controller and keyboard, panels, puzzle entry, captions, compass, shape clues. Human muted and grayscale playthroughs pending | Next T47
 - T47 | PASS muted continuous bot route through credits. Corrected shot interception across 61 ranges and two Workshop patrol targets. Human sheet in docs/PLAYTEST.md | Next T48
 - T48 | PASS all 13 automated scenarios and 108000 simulation ticks. See docs/QA.md for coverage and pending human checks | Next T49
-- T49 | Pending | Awaiting prior task
+- T49 | PASS arm64 Mac ZIP and Windows x64 ZIP, signature and format checks, full headless Mac and Windows pack routes, v1.0.0 source. Native Windows and display tests pending | Next hardware and human validation
+
+## Handoff
+
+The tagged source, local Mac app and two ZIP builds are the release candidates. See [QA](docs/QA.md) for the 13 scenarios, profile boundaries and package checks. Remaining human validation is tracked in [PLAYTEST](docs/PLAYTEST.md). In particular, a real Windows launch, desktop graphics, native audio and physical controllers are unverified. The 60 FPS figure is a target.
