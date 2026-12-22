@@ -229,6 +229,7 @@ func interact(id:String)->void:
 	outcome()
 
 func outcome()->void:
+	if q.effect=="melt":shots.clear()
 	if q.kind=="travel":
 		store()
 		audio.play("lift")
@@ -404,6 +405,10 @@ func sync(dt:float)->void:
 	hands.animate(dt,pl.speed)
 	hands.visible=pl.hidden==""
 	stage.animate(dt,camera.position,ui.settings.flash)
+	if run.level==4 and run.has("torch"):
+		stage.actors.ice.get_node("Ice").scale.y=maxf(.001,run.thaw/float(run.cfg.thaw))
+		stage.tags.ice.text="Unknown Fragment VI" if run.thaw<=0 else "Melting  •  %ds" % ceili(run.thaw)
+		stage.tags.ice.position.y=1.29+1.35*run.thaw/float(run.cfg.thaw)
 	if ai.state=="dead":dead_time+=dt
 	stage.enemy.visible=dead_time<1.4
 	stage.enemy.position=stage.v(ai.pos,ai.height)

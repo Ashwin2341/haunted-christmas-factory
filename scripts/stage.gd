@@ -136,6 +136,16 @@ func fixture(n:Node3D,id:String)->void:
 		firelight(n,id=="torch")
 		if id=="torch":tags[id].position.y=3.35
 		return
+	if id=="ice":
+		var glacier:=f.joint(n,Vector3.ZERO,"Ice")
+		f.rod(glacier,Vector3.ZERO,Vector3.UP*1.92,1.1,.82,"7ac2e5",8)
+		for i in 6:
+			var a:=i*PI/3
+			f.rod(glacier,Vector3(cos(a),0,sin(a)),Vector3(cos(a)*.8,1+i*.27,sin(a)*.8),.29,.035,"a2eaff",6)
+		f.hoop(n,Vector3.UP*.73,Vector2(.28,.28),.052,"e4c480")
+		f.egg(n,Vector3.UP*.73,Vector3(.27,.27,.14),"81faff",12,6,true)
+		tags[id].position.y=2.64
+		return
 	if id=="key":return
 	props.build(n,id,w.index)
 	tags[id].position.y=props.height(id)

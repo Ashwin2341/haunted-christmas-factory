@@ -62,6 +62,8 @@ func _init() -> void:
 	print("PASSED snowball")
 	candles()
 	print("PASSED candles")
+	thaw()
+	print("PASSED thaw")
 	quit()
 
 func motion() -> void:
@@ -389,3 +391,22 @@ func candles() -> void:
 	assert(q.r.warmth==100 and q.penalty==0)
 	for i in [1,2,4,5]:q.winter("wick"+str(i))
 	assert(w.candles.size()==7)
+
+func thaw() -> void:
+	var r:=preload("res://scripts/run_state.gd").new()
+	var w:=preload("res://scripts/space.gd").new()
+	var b:=preload("res://scripts/brain.gd").new()
+	var q:=preload("res://scripts/quests.gd").new()
+	r.level=4
+	r.take("lighter","Lighter")
+	w.setup(4,{})
+	b.setup(4,w,w.route)
+	q.setup(r,w,b)
+	b.state="throw"
+	q.use("torch",w.items.torch)
+	assert(b.state=="dead" and r.thaw==8)
+	q.use("ice",w.items.ice)
+	assert(q.failed)
+	q.tick(8)
+	q.use("ice",w.items.ice)
+	assert(not q.active("ice") and r.bag.size()==2 and r.travel())

@@ -24,6 +24,7 @@ func setup(run:Run,world:Space,enemy:Brain)->void:
 	r=run
 	w=world
 	ai=enemy
+	if r.level==4 and r.has("torch"):ai.state="dead"
 	if r.level==2:
 		if r.has("placed"):glue=w.items.patch
 		if r.has("trapped"):
@@ -283,6 +284,7 @@ func trapped()->void:
 	w.items.key=ai.pos-ai.facing*.42
 
 func tick(dt:float)->void:
+	r.thaw=maxf(0,r.thaw-dt)
 	if music>0:
 		music=maxf(0,music-dt)
 		if music<.00001:
@@ -334,3 +336,14 @@ func winter(id:String)->void:
 		r.flags[id]=true
 		w.update(r.flags)
 		say("Candle lit. Warmth restored.","light")
+	elif id=="torch":
+		r.flags.torch=true
+		ai.melt()
+		r.thaw=r.cfg.thaw
+		r.warmth=r.cfg.warmth
+		penalty=0
+		say("Heat spreads. The ice begins to melt.","melt")
+	elif id=="ice":
+		if not r.has("torch"):fail("Solid ice. Ignite the great torch.")
+		elif r.thaw>0:fail("Thawing   •   %ds" % ceili(r.thaw))
+		else:give("ice","Unknown Fragment VI")
