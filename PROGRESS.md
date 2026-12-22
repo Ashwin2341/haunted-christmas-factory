@@ -36,7 +36,7 @@ Tasks run in order. PASS refers to the named check only. Hardware and player sig
 - T32 | PASS Toy storage to vat, blind patrol and silence during contact | Next T33
 - T33 | PASS Reversible patch and rear-only elevator key | Next T34
 - T34 | PASS Remote pairing, music, cooldown and interrupted chase and inspection | Next T35
-- T35 | Pending | Awaiting prior task
+- T35 | PASS Random four digits, joint lighter reward and passcode retry | Next T36
 - T36 | Pending | Awaiting prior task
 - T37 | Pending | Awaiting prior task
 - T38 | Pending | Awaiting prior task

@@ -294,3 +294,17 @@ func wrapping(id:String)->void:
 				r.flags.linked=true
 				music=r.cfg.music
 				say("Music on. The Elf follows it for 30 seconds.","music")
+		"ledger":note("Elf’s ledger","The one without a name wears green and gold.\nLook for the two crossed ribbons and the star-shaped bow. A ribbon key opens it.")
+		"ribbon":give(id,"Ribbon key")
+		"wrong","wrong2":
+			noise_radius=12
+			fail("An ordinary gift. The ledger describes the right one.")
+		"gift":
+			if not r.unlock("gift","ribbon"):fail("Look for the ribbon key in Storage.")
+			else:
+				give("lighter","Unknown Lighter")
+				r.code="%04d" % randi_range(0,9999)
+				note("Secret present","Unknown Lighter and Elevator Passcode   •   "+r.code+"\nRead this again in your journal.")
+		"keypad":
+			if not r.has("lighter") or r.code.is_empty():fail("Open the secret present first.")
+			else:ask(id,"code","Enter the four digits from the secret present. Reopen your journal if needed.")

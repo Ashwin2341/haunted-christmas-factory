@@ -54,6 +54,8 @@ func _init() -> void:
 	print("PASSED patch")
 	carol()
 	print("PASSED carol")
+	parcel()
+	print("PASSED parcel")
 	quit()
 
 func motion() -> void:
@@ -319,3 +321,16 @@ func carol() -> void:
 	q.tick(45)
 	q.wrapping("remote")
 	assert(q.music==30)
+
+func parcel() -> void:
+	var q:=preload("res://scripts/quests.gd").new()
+	q.r=preload("res://scripts/run_state.gd").new()
+	q.r.level=3
+	q.wrapping("ribbon")
+	q.wrapping("gift")
+	assert(q.r.has("lighter") and q.r.code.length()==4)
+	var bad:="0001" if q.r.code=="0000" else "0000"
+	q.answer("keypad",bad)
+	assert(not q.r.travel())
+	q.answer("keypad",q.r.code)
+	assert(q.r.travel() and q.r.has("lighter"))
