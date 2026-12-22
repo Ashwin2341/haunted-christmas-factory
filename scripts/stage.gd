@@ -121,6 +121,8 @@ func setup(space:Space)->void:
 		tags[id]=tag(anchor,label,2.07 if special or hidden else 1.62,"a7e3db" if hidden else "ffdf95",28)
 		if special:
 			var rr:Rect2=w.doors[id]
+			var approach:Vector2={"kitchen":Vector2.LEFT,"kitchen2":Vector2.UP,"kitchen3":Vector2.DOWN,"return":Vector2.UP,"door":Vector2.LEFT}[id]
+			tags[id].position+=v(approach*.23)
 			f.box(anchor,v(rr.get_center()-Vector2(w.items[id]),1.74),Vector3(rr.size.x,3.48,rr.size.y),"8d4e30")
 		elif hidden:
 			props.build(anchor,id,w.index)

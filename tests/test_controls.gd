@@ -1,0 +1,23 @@
+extends SceneTree
+const Controls := preload("res://scripts/controls.gd")
+func _initialize() -> void:
+	var c := Controls.new()
+	c.setup("user://inputtest.json")
+	c.reset_bindings()
+	for a: String in c.ACTIONS:
+		print(a," ",c.label(a,false)," / ", c.label(a,true))
+		assert(InputMap.has_action(a))
+	c.remap(0,false,KEY_S)
+	assert(c.keyboard[1]==KEY_W)
+	c.remap(6,true,JOY_BUTTON_X)
+	assert(c.pad[8]==JOY_BUTTON_A)
+	c.adjust("sensitivity", 1)
+	assert(c.save())
+	var t := Controls.new()
+	t.setup("user://inputtest.json")
+	assert(t.keyboard == c.keyboard)
+	assert(t.pad == c.pad)
+	assert(is_equal_approx(t.settings.sensitivity,c.settings.sensitivity))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://inputtest.json"))
+	print("PASS bindings")
+	quit()

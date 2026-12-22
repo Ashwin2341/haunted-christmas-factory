@@ -794,10 +794,14 @@ func _draw_puzzle() -> void:
 			_draw_symbol(x,467,_digits[i],GOLD)
 			_text(x,532,labels[_digits[i]],28,PAPER,_serif,1)
 		else:
+			if mode=="code" and _info.get("text","").begins_with("Count the"):
+				var symbol:int=[1,0,3,2][i]
+				_draw_symbol(x-43,449,symbol,GOLD)
+				_text(x+15,457,labels[symbol],20,GOLD,_bold,1)
 			if mode == "wiring":
 				_draw_symbol(x-43,449,4+i,GOLD)
 				_text(x+15,457,labels[4+i],20,GOLD,_bold,1)
-			_text(x,534 if mode=="wiring" else 510,str(_digits[i]),54 if mode=="wiring" else 72,PAPER,_mono,1)
+			_text(x,534 if mode=="wiring" or _info.get("text","").begins_with("Count the") else 510,str(_digits[i]),54 if mode=="wiring" or _info.get("text","").begins_with("Count the") else 72,PAPER,_mono,1)
 		for side: int in [-1,1]:
 			_line(x-9,488+side*71,9,side*7,GOLD,2)
 			_line(x+9,488+side*71,-9,side*7,GOLD,2)
@@ -832,7 +836,8 @@ func _draw_play() -> void:
 	var hidden: bool = bool(_state.get("hidden",false))
 	_box(33,33,454,139,TRANSLUCENT)
 	_box(33,33,3,139,GOLD)
-	_text(57,70,str(_state.get("title","")),24,GOLD,_bold,0,409)
+	_text(57,70,str(_state.get("title","")),24,GOLD,_bold,0,344)
+	_text(459,69,str(_state.get("heading","")),19,PAPER,_mono,2)
 	_line(58,86,400,0,PALE)
 	_para(57,117,str(_state.get("objective","")),20,PAPER,403,_sans,0,3)
 	_box(1352,33,215,59,TRANSLUCENT)

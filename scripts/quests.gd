@@ -262,7 +262,11 @@ func toys(id:String,p:Vector2)->void:
 	match id:
 		"gluenote":note("Testing rules","The soldier is blind. Stay perfectly still. Pour glue on the striped test lane in the southeast room, then throw a loose part beyond it. Scrape the glue up to try again.")
 		"pot","cabkey":give(id,w.labels[id])
-		"cabinet":gate("cabinet","cabkey","Adhesive cabinet opened.","Find the cabinet key in Wooden Storage.")
+		"cabinet":
+			gate("cabinet","cabkey","Adhesive cabinet opened.","Find the cabinet key in Wooden Storage.")
+			if not failed:
+				effect="door"
+				noise_radius=ai.config.hearing.door
 		"vat":
 			if not r.has("cabinet") or not r.has("pot"):fail("Open the cabinet and bring an empty container.")
 			elif glue!=Vector2.INF:fail("Scrape up the existing patch first.")

@@ -303,7 +303,7 @@ func outcome()->void:
 	if q.message!="":ui.toast(q.message)
 	if q.effect!="":audio.play(q.effect)
 	if q.effect in ["pickup","unlock","paper"]:hands.play("pickup")
-	if q.noise_radius>0:noises.append(pl.noise(pl.pos,"impact",q.noise_radius))
+	if q.noise_radius>0:noises.append(pl.noise(pl.pos,"door" if q.effect=="door" else "impact",q.noise_radius))
 	refresh()
 	store()
 
@@ -528,7 +528,8 @@ func sync(dt:float)->void:
 	var debug:=""
 	if OS.is_debug_build() and debug_view:
 		debug="F3     1–6 skip   %s   %s\nSeen %s  timer %.1f   sight %s\nHearing %s  •  position %s" % [ai.state,ai.cause,ai.last_known,ai.timer,ai.config.sight,ai.config.hearing,pl.pos.round()]
-	ui.hud({"title":world.plan.title,"lives":run.lives,"objective":q.goal(),"prompt":prompt,"warmth":run.warmth if run.level==4 else -1,"ammo":ammo(),"hp":ai.hp if ai.phase>0 else -1,"hidden":pl.hidden!="","debug":debug,"cross":true})
+	var bearing:String=["N","NE","E","SE","S","SW","W","NW"][posmod(roundi(-pl.yaw*4.0/PI),8)]
+	ui.hud({"heading":bearing,"title":world.plan.title,"lives":run.lives,"objective":q.goal(),"prompt":prompt,"warmth":run.warmth if run.level==4 else -1,"ammo":ammo(),"hp":ai.hp if ai.phase>0 else -1,"hidden":pl.hidden!="","debug":debug,"cross":true})
 
 var shots:=preload("res://scripts/shots.gd").new()
 func fire()->void:
