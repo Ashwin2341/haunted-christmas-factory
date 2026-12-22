@@ -33,7 +33,7 @@ Tasks run in order. PASS refers to the named check only. Hardware and player sig
 - T29 | PASS Real workbench recipe, failure rollback and refill | Next T30
 - T30 | PASS Oven lure and open/closed core, body and permanent defeat | Next T31
 - T31 | PASS Bad wiring noise, vial gate and power carryover | Next T32
-- T32 | Pending | Awaiting prior task
+- T32 | PASS Toy storage to vat, blind patrol and silence during contact | Next T33
 - T33 | Pending | Awaiting prior task
 - T34 | Pending | Awaiting prior task
 - T35 | Pending | Awaiting prior task

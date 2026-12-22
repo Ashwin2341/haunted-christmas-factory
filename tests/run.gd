@@ -48,6 +48,8 @@ func _init() -> void:
 	print("PASSED core")
 	power()
 	print("PASSED power")
+	toys()
+	print("PASSED toys")
 	quit()
 
 func motion() -> void:
@@ -272,3 +274,13 @@ func power() -> void:
 	q.give("vial","Spell")
 	q.sweets("lever")
 	assert(q.r.travel() and q.r.has("vial"))
+
+func toys() -> void:
+	var q:=preload("res://scripts/quests.gd").new()
+	q.r=preload("res://scripts/run_state.gd").new()
+	q.w=preload("res://scripts/space.gd").new()
+	q.w.setup(2,{})
+	q.r.level=2
+	for id in ["pot","cabkey","cabinet","vat"]:q.use(id,Vector2.ZERO)
+	assert(q.r.has("adhesive"))
+	preload("res://tests/test_brain.gd").new().middle()

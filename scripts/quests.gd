@@ -182,6 +182,7 @@ func use(id:String,p:Vector2)->void:
 			machine(id)
 			chamber(id,p)
 		1:sweets(id)
+		2:toys(id,p)
 
 func goal()->String:
 	if r.level==0:
@@ -200,6 +201,12 @@ func goal()->String:
 		if not r.has("defeated"):return "Refill at the bench. Throw near the southeast oven. Shoot the glowing core."
 		if not r.has("vial"):return "Collect the vial near the oven."
 		if not r.has("lever"):return "Read the lift diagram. Connect the cables and pull the lever."
+	if r.level==2:
+		if not r.has("pot") or not r.has("cabkey"):return "Stand still to stay safe. Find the pot and key in northwest Storage."
+		if not r.has("trapped"):
+			if glue!=Vector2.INF:return "Throw a toy past the glue. Stand still."
+			return "Pour on the southeast test lane." if r.has("adhesive") else "Unlock the northeast cabinet. Fill the pot at the vat."
+		if not r.has("key"):return "Take the key from behind his uniform."
 	return "Return to the elevator in the south gallery."
 
 func sweets(id:String)->void:
@@ -222,3 +229,13 @@ func sweets(id:String)->void:
 			else:
 				r.flags.lever=true
 				say("Power flows to the elevator.","unlock")
+
+func toys(id:String,p:Vector2)->void:
+	match id:
+		"gluenote":note("Testing rules","The soldier is blind. Stay perfectly still. Pour glue on the striped test lane in the southeast room, then throw a loose part beyond it. Scrape the glue up to try again.")
+		"pot","cabkey":give(id,w.labels[id])
+		"cabinet":gate("cabinet","cabkey","Adhesive cabinet opened.","Find the cabinet key in Wooden Storage.")
+		"vat":
+			if not r.has("cabinet") or not r.has("pot"):fail("Open the cabinet and bring an empty container.")
+			elif glue!=Vector2.INF:fail("Scrape up the existing patch first.")
+			else:give("adhesive","Industrial glue")
