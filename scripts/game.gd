@@ -1,4 +1,371 @@
 extends Node3D
+const Run:=preload("res://scripts/run_state.gd")
+const Space:=preload("res://scripts/space.gd")
+const Player:=preload("res://scripts/player.gd")
+const Brain:=preload("res://scripts/brain.gd")
+const Quests:=preload("res://scripts/quests.gd")
+const Stage:=preload("res://scripts/stage.gd")
+const Exterior:=preload("res://scripts/exterior.gd")
+const Hands:=preload("res://scripts/Hands.gd")
+var ui:=preload("res://scripts/interface.gd").new()
+var audio:=preload("res://scripts/sound.gd").new()
+var archive:=preload("res://scripts/archive.gd").new()
+var run:=Run.new()
+var pl:=Player.new()
+var q:=Quests.new()
+var world:Space
+var ai:Brain
+var stage:Stage
+var outer:Exterior
+var camera:Camera3D
+var hands:Hands
+var film:=""
+var beat:=-1
+var elapsed:=0.0
+var focus:=""
+var choices:Array[String]=[]
+var noises:Array=[]
+var debug_view:=false
+var auto_test:=false
+var target_lock:=""
+var reload_time:=0.0
+var damage_wave:=0.0
+var dead_time:=0.0
+var throw_vis:MeshInstance3D
+var toss_start:Vector3
+var toss_end:Vector3
+var toss_elapsed:=0.0
 
-func _ready() -> void:
-	print("Vale Toy Factory • ", Engine.get_version_info().string)
+func _ready()->void:
+	add_child(ui)
+	ui.setup("user://test_prefs.json" if auto_test else "user://factory_preferences.json")
+	ui.command.connect(_command)
+	add_child(audio)
+	audio.setup()
+	audio.volumes(ui.settings)
+	if auto_test:
+		archive.path="user://qa_slot.json"
+	menu()
+
+func clear_scene()->void:
+	for obj:Node in [outer,stage]:
+		if is_instance_valid(obj):
+			remove_child(obj)
+			obj.queue_free()
+	outer=null
+	stage=null
+	ai=null
+	choices.clear()
+	noises.clear()
+	throw_vis=null
+	reload_time=0
+	dead_time=0
+	damage_wave=0
+	focus=""
+
+func menu()->void:
+	clear_scene()
+	film=""
+	outer=Exterior.new()
+	add_child(outer)
+	outer.setup()
+	ui.show_panel("menu",{"has_save":archive.restore()!=null})
+	audio.ambience(-1,false,false)
+
+func store()->void:
+	if not archive.save(run):
+		ui.toast("Cannot save. Check available storage.")
+
+func _command(action:String,value:String="")->void:
+	match action:
+		"new":
+			run=Run.new()
+			archive.erase()
+			store()
+			cinema("opening")
+		"continue":
+			var existing:=archive.restore()
+			if existing:
+				run=existing
+				build_floor()
+			else:menu()
+		"resume":ui.show_panel("play")
+		"menu":menu()
+		"retry":build_floor()
+		"credits":ui.show_panel("credits")
+		"quit":get_tree().quit()
+		"skip":end_film()
+		"submit":
+			ui.show_panel("play")
+			q.answer(target_lock,value)
+			outcome()
+		"settings_changed":
+			audio.volumes(ui.settings)
+			if stage:settings()
+
+func cinema(name_id:String)->void:
+	film=name_id
+	elapsed=0
+	beat=-1
+	frame(0)
+
+func frame(dt:float)->void:
+	elapsed+=dt
+	var lines:Array
+	var duration:float
+	match film:
+		"opening":
+			lines=q.story.opening
+			duration=run.cfg.opening
+		"lift":
+			lines=[q.story.memory[run.level-1]]
+			duration=run.cfg.lift_time
+		_:
+			return
+	var part:=int(elapsed*lines.size()/duration)
+	if part>=lines.size():
+		end_film()
+	elif part!=beat:
+		beat=part
+		if film=="opening":
+			if part==3:
+				build_floor()
+			elif outer:outer.beat(part)
+			if part==2:audio.play("bang")
+		ui.show_panel("film",{"title":"CHRISTMAS EVE" if film=="opening" else "THE LIFT","text":lines[part],"skip":true})
+
+func end_film()->void:
+	var was:=film
+	film=""
+	if was=="opening" and beat==3:
+		ui.show_panel("play")
+	else:build_floor()
+
+func settings()->void:
+	camera.fov=ui.settings.fov
+	stage.env.ambient_light_energy=.62*float(ui.settings.brightness)
+
+func build_floor()->void:
+	clear_scene()
+	world=Space.new()
+	world.setup(run.level,run.flags)
+	ai=Brain.new()
+	ai.setup(run.level,world,world.route)
+	pl=Player.new()
+	pl.pos=world.start
+	pl.yaw=PI*.5 if run.level!=5 else 0.0
+	q=Quests.new()
+	q.setup(run,world,ai)
+	stage=Stage.new()
+	add_child(stage)
+	stage.setup(world)
+	if run.level==0:stage.mark_guard()
+	camera=Camera3D.new()
+	stage.add_child(camera)
+	camera.near=.025
+	camera.current=true
+	hands=Hands.new()
+	camera.add_child(hands)
+	hands.setup()
+	settings()
+	refresh()
+	audio.ambience(run.level,false,false)
+	ui.show_panel("play")
+	sync(0)
+
+func refresh()->void:
+	world.update(run.flags)
+	choices.clear()
+	for id:String in world.items:
+		var visible_now:=q.active(id)
+		stage.actors[id].visible=visible_now
+		if visible_now:choices.append(id)
+	hands.equip(tool())
+
+func tool()->String:
+	if run.level==0 and run.has("bait"):return "meatloaf"
+	return "empty"
+
+func journal()->void:
+	var txt:=q.goal()+"\n\nPACK   /   "+("Empty" if run.bag.is_empty() else ", ".join(run.bag.values()))
+	txt+="\n\n"+ui.hint("interact")+"   Inspect, pick up or hide     "+ui.hint("throw_prop")+"   Throw\n"+ui.hint("use")+"   Use equipped tool     "+ui.hint("crouch")+"   Crouch"
+	for title:String in run.notes:
+		txt+="\n\n"+title.to_upper()+"\n"+str(run.notes[title])
+	ui.show_panel("inventory",{"title":"Alex’s journal","text":txt})
+
+func interact(id:String)->void:
+	if pl.hidden!="":
+		pl.hide("")
+		return
+	if id=="":return
+	if id.begins_with("hide"):
+		pl.hide(id)
+		ui.caption("Hidden  •  Use interact to leave")
+		return
+	q.use(id,pl.pos)
+	outcome()
+
+func outcome()->void:
+	if q.kind=="travel":
+		store()
+		audio.play("lift")
+		cinema("lift")
+		return
+	if q.puzzle!="":
+		target_lock=q.puzzle
+		ui.show_panel(q.kind,{"title":q.title,"text":q.reading})
+		return
+	if q.reading!="":
+		ui.show_panel("note",{"title":q.title,"text":q.reading})
+	if q.message!="":ui.toast(q.message)
+	if q.effect!="":audio.play(q.effect)
+	if q.effect in ["pickup","unlock","paper"]:hands.play("pickup")
+	if q.noise_radius>0:noises.append(pl.noise(pl.pos,"impact",q.noise_radius))
+	refresh()
+	store()
+
+func direction()->Vector2:
+	return Vector2.UP.rotated(-pl.yaw)
+
+func toss()->void:
+	if is_instance_valid(throw_vis):return
+	toss_elapsed=0
+	var landing:=world.landing(pl.pos,direction(),clampf(float(run.cfg.throw)+pl.pitch*4,1.2,8))
+	toss_start=camera.position
+	toss_end=stage.v(landing,.14)
+	throw_vis=orb(toss_start,.17,"b64132" if run.has("bait") else "efbd78")
+	hands.play("throw")
+	audio.play("throw")
+
+func orb(at:Vector3,size:float,ink:String)->MeshInstance3D:
+	var node:=MeshInstance3D.new()
+	var shape:=SphereMesh.new()
+	shape.radial_segments=10
+	shape.rings=5
+	shape.radius=size
+	shape.height=2*size
+	var mat:=StandardMaterial3D.new()
+	mat.albedo_color=Color(ink)
+	mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+	shape.material=mat
+	node.mesh=shape
+	stage.add_child(node)
+	node.position=at
+	return node
+
+func throw_tick(dt:float)->void:
+	if not is_instance_valid(throw_vis):return
+	toss_elapsed+=dt
+	var u:=minf(1,toss_elapsed/.45)
+	throw_vis.position=toss_start.lerp(toss_end,u)+Vector3.UP*(u*(1-u)*3)
+	if u>=1:
+		var pt:=Vector2(toss_end.x,toss_end.z)
+		q.toss(pt)
+		if q.bait!=pt:throw_vis.queue_free()
+		else:throw_vis.name="Meatloaf"
+		throw_vis=null
+		if q.noise_radius>0:
+			noises.append(pl.noise(pt,"throw",q.noise_radius))
+			q.noise_radius=0
+		outcome()
+
+func _unhandled_input(event:InputEvent)->void:
+	if ui.mode!="play" or not stage:return
+	if event is InputEventMouseMotion:
+		pl.look(event.relative*float(ui.settings.sensitivity))
+	if event is InputEventKey and event.pressed and not event.echo and OS.is_debug_build():
+		if event.keycode==KEY_F3:debug_view=not debug_view
+		if debug_view and event.keycode>=KEY_1 and event.keycode<=KEY_6:
+			debug_start(event.keycode-KEY_1)
+			return
+	if event.is_action_pressed("pause"):
+		ui.show_panel("pause")
+	elif event.is_action_pressed("inventory"):journal()
+	elif event.is_action_pressed("interact"):interact(focus)
+	elif pl.hidden=="": 
+		if event.is_action_pressed("throw_prop"):toss()
+		elif event.is_action_pressed("use"):use_tool()
+
+func debug_start(index:int)->void:
+	run=Run.new()
+	run.level=index
+	if index>=1:
+		for i in 5:run.take("part"+str(i+1),"Fragment "+str(i+1))
+	if index>=2:run.take("vial","Unknown Enchantment I")
+	if index>=4:run.take("lighter","Lighter")
+	if index>=5:run.take("ice","Unknown Fragment VI")
+	build_floor()
+
+func use_tool()->void:
+	if tool()=="meatloaf":toss()
+	else:interact(focus)
+
+func hurt(reason:String)->void:
+	if run.grace>0 or ui.mode!="play":return
+	audio.play("hurt")
+	if run.lose():
+		archive.erase()
+		ui.show_panel("over")
+	else:
+		store()
+		ui.show_panel("retry",{"lives":run.lives,"reason":reason})
+
+func cue(sound:String,text:String)->void:
+	var dir:=pl.pos.direction_to(ai.pos).rotated(pl.yaw)
+	var where:=("Left" if dir.x<0 else "Right") if absf(dir.x)>.52 else ("Ahead" if dir.y<=0 else "Behind")
+	audio.play(sound,dir.x)
+	ui.caption(where+"   /   "+text)
+
+func consume()->void:
+	for e:Dictionary in ai.events:
+		match e.type:
+			"cue":cue(e.sound,e.text)
+			"hit":hurt(ai.config.name)
+			"bait_end":
+				q.bait=Vector2.INF
+				var food:=stage.get_node_or_null("Meatloaf")
+				if food:food.queue_free()
+	ai.events.clear()
+
+func movement(dt:float)->void:
+	pl.look(Input.get_vector("look_left","look_right","look_up","look_down")*float(ui.settings.pad_sensitivity)*dt)
+	var input:=Input.get_vector("left","right","forward","back")
+	var old:=pl.pos
+	pl.pos=world.slide(old,pl.vector(input,Input.is_action_pressed("run"),Input.is_action_pressed("crouch"),dt))
+	pl.speed=old.distance_to(pl.pos)/dt
+	pl.step-=pl.speed*dt
+	if pl.speed>.02 and pl.step<=0:
+		pl.step=run.cfg.step_length
+		noises.append(pl.noise(pl.pos,pl.stance,0))
+		audio.play("step")
+
+func _physics_process(dt:float)->void:
+	if ui.mode=="film":
+		frame(dt)
+		return
+	if ui.mode!="play" or not stage:return
+	run.grace=maxf(0,run.grace-dt)
+	movement(dt)
+	throw_tick(dt)
+	var hidden_pos:Vector2=world.items.get(pl.hidden,Vector2.INF)
+	ai.tick(dt,pl.sensory(noises,hidden_pos,q.glue,q.music>0,world.safe(pl.pos)))
+	noises.clear()
+	consume()
+	sync(dt)
+
+func sync(dt:float)->void:
+	camera.position=stage.v(pl.pos,pl.eye if pl.hidden=="" else 1.02)
+	camera.rotation=Vector3(pl.pitch,pl.yaw,0)
+	hands.animate(dt,pl.speed)
+	hands.visible=pl.hidden==""
+	stage.animate(dt,camera.position,ui.settings.flash)
+	stage.enemy.position=stage.v(ai.pos,ai.height)
+	stage.enemy.rotation.y=atan2(-ai.facing.x,-ai.facing.y)
+	stage.enemy.animate(dt,ai.state,ai.progress,ai.speed)
+	focus=world.nearby(pl.pos,direction(),choices)
+	var prompt:="" if focus=="" else ui.hint("interact")+"   "+str(world.labels[focus])
+	if pl.hidden!="":prompt=ui.hint("interact")+"   Leave hiding place"
+	var debug:=""
+	if OS.is_debug_build() and debug_view:
+		debug="F3     1–6 skip   %s   %s\nSeen %s  timer %.1f   sight %s\nHearing %s  •  position %s" % [ai.state,ai.cause,ai.last_known,ai.timer,ai.config.sight,ai.config.hearing,pl.pos.round()]
+	ui.hud({"title":world.plan.title,"lives":run.lives,"objective":q.goal(),"prompt":prompt,"warmth":-1,"ammo":("Meatloaf   •   "+ui.hint("throw_prop")+" throw" if run.has("bait") else ""),"hp":-1,"hidden":pl.hidden!="","debug":debug,"cross":true})

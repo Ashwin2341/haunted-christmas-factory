@@ -128,3 +128,60 @@ func toss(at:Vector2)->void:
 	else:
 		noise_radius=r.cfg.prop
 		say("Loose part thrown.","throw")
+
+func chamber(id:String,p:Vector2)->void:
+	match id:
+		"door":gate(id,"secret","The lock clicks open.","Solve the dials for the chamber key.")
+		"return":
+			if p.y>=-2:fail("Barred from the other side.")
+			else:
+				r.flags["return"]=true
+				say("Shortcut opened. Head south to the lift.","unlock")
+		"book":
+			give(id,"Mira’s book")
+			note("Mira’s book",story.book)
+		"part2":
+			if r.unlock("cab","tiny"):give(id,"Unknown Fragment II")
+			else:fail("Locked. Feel underneath Mira’s desk.")
+		"tiny":give(id,"Taped drawer key")
+		"part1","part3","part4","part5":give(id,"Unknown Fragment "+["I","II","III","IV","V"][int(id.right(1))-1])
+		"hint":note("Keeper’s rule","Do not cross the red arc. Throw meatloaf inside the room. The beast ignores you as it approaches the food and eats. Unbar the passage inside the old room to get back.")
+		"note":note("Loose page","A sixth piece sleeps in the ice. The drawer key is taped beneath my desk. Unbolt the south passage from here and take the long route to the lift.")
+
+func active(id:String)->bool:
+	if id.begins_with("kitchen"):
+		return not r.has("kitchen")
+	if id=="fuse":return r.has("dial") and not r.has("fuse")
+	if id=="switch":return not r.has("power")
+	return not r.has(id)
+
+func use(id:String,p:Vector2)->void:
+	begin()
+	if not active(id):return
+	if id=="lift":
+		if not r.missing().is_empty():
+			fail("Still needed  •  "+", ".join(r.missing()))
+		else:
+			r.travel()
+			kind="travel"
+		return
+	match r.level:
+		0:
+			cells(id)
+			kitchen(id)
+			machine(id)
+			chamber(id,p)
+
+func goal()->String:
+	if r.level==0:
+		if not r.has("box"):return "Find the four drawings and open the box in the west cells."
+		if not r.has("kitchen"):return "Use the kitchen key in the east wing."
+		if not r.has("stove"):return "Search behind the stove for a key."
+		if not r.has("bait") and bait==Vector2.INF and not r.has("door"):return "Find the fridge key and take meatloaf."
+		if not r.has("dial"):return "Set the four dials in the northwest room."
+		if not r.has("fuse"):return "Recover the fuse near the dials."
+		if not r.has("door"):return "Throw meatloaf inside the hound room. Cross the arc."
+		if not r.has("book"):return "Read Mira’s book in the chamber."
+		if r.missing().size()>(0 if r.has("power") else 1):return "Find the five fragments. Open the shortcut."
+		if not r.has("power"):return "Fit the fuse and switch on the lift."
+	return "Return to the elevator in the south gallery."

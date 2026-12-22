@@ -4,6 +4,7 @@ const Builder:=preload("res://scripts/Facets.gd")
 const Models:=preload("res://scripts/EnemyModel.gd")
 const PALETTES:=[["41242b","854038","ffd598","3b3035"],["392535","ad4453","ffdda9","644453"],["263331","95603a","ffe097","504137"],["193934","872d3e","ffda8b","214744"],["254062","5b8cad","bef5ff","92b1d1"],["162e50","96273d","ffe7ac","cbdff7"]]
 var f:=Builder.new()
+var props:=preload("res://scripts/Props.gd").new()
 var w:Space
 var env:=Environment.new()
 var actors:Dictionary={}
@@ -94,8 +95,9 @@ func setup(space:Space)->void:
 			f.box(base,x+Vector3.UP*high*.5,Vector3(.21,high,.21),"271e23")
 			if not roof:
 				f.box(base,x+Vector3.UP*3.4,Vector3(.255,.13,.255),tint[2],Vector3.ZERO,true)
-	for r in w.blocks:
-		f.box(base,v(r.get_center(),.97),Vector3(r.size.x,1.94,r.size.y),tint[1])
+	var decor:=preload("res://scripts/Furnish.gd").new()
+	add_child(decor)
+	decor.setup(w.index)
 	if w.index<5:
 		for i in w.plan.rooms.size():
 			var pt:Vector2=[Vector2(-7,10),Vector2(-7,-9),Vector2(7,-9),Vector2(7,10)][i]
@@ -116,9 +118,13 @@ func setup(space:Space)->void:
 			var rr:Rect2=w.doors[id]
 			f.box(anchor,v(rr.get_center()-Vector2(w.items[id]),1.74),Vector3(rr.size.x,3.48,rr.size.y),"8d4e30")
 		elif hidden:
-			f.box(anchor,Vector3.UP*.8,Vector3(1.11,1.6,.66),"274645")
-			for j in [-1,1]:
-				f.box(anchor,Vector3(.26*j,.8,0),Vector3(.48,1.48,.69),"497467")
+			props.build(anchor,id,w.index)
+			tags[id].position.y=2.25
+		elif id=="lift":
+			for side in [-1,1]:
+				f.box(anchor,Vector3(.62*side,1.4,.11),Vector3(1.19,2.8,.16),"454953")
+				f.box(anchor,Vector3(.125*side,1.3,-.01),Vector3(.055,1.05,.05),"dbb380")
+			tags[id].position.y=2
 		else:
 			fixture(anchor,id)
 	f.finish()
@@ -126,9 +132,9 @@ func setup(space:Space)->void:
 	enemy.setup(w.index)
 
 func fixture(n:Node3D,id:String)->void:
-	f.box(n,Vector3.UP*.46,Vector3(.71,.92,.58),"674434")
-	f.box(n,Vector3.UP*.94,Vector3(.81,.09,.66),"bf9057")
-	f.egg(n,Vector3.UP*1.2,Vector3.ONE*.115,"ffd477",7,4,true)
+	if id=="key":return
+	props.build(n,id,w.index)
+	tags[id].position.y=props.height(id)
 
 func animate(dt:float,at:Vector3,flash:bool)->void:
 	elapsed+=dt
