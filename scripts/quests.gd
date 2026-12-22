@@ -168,6 +168,7 @@ func active(id:String)->bool:
 		return not r.has("kitchen")
 	if id=="fuse":return r.has("dial") and not r.has("fuse")
 	if id=="switch":return not r.has("power")
+	if id.begins_with("wick"):return id not in ["wick0","wick3","wick6"] and not r.has(id)
 	if id=="key":return r.has("trapped") and not r.has("key")
 	if id=="patch":return not r.has("trapped")
 	if id=="bench":return not r.has("sling")
@@ -194,6 +195,7 @@ func use(id:String,p:Vector2)->void:
 		1:sweets(id)
 		2:toys(id,p)
 		3:wrapping(id)
+		4:winter(id)
 
 func goal()->String:
 	if r.level==0:
@@ -322,3 +324,13 @@ func climate(dt:float,p:Vector2)->bool:
 		penalty=maxf(0,penalty-dt)
 		r.warmth=maxf(0,r.warmth-float(r.cfg.drain)*(dt+extra))
 	return r.warmth<=0
+
+func winter(id:String)->void:
+	if id=="coldnote":
+		note("Frost warning","Light small candles to stay warm. Their rings block the Snowman and his shots. Beyond the frozen stores, the great torch melts the old relic.")
+	elif not r.has("lighter"):
+		fail("The lighter is missing.")
+	elif id.begins_with("wick"):
+		r.flags[id]=true
+		w.update(r.flags)
+		say("Candle lit. Warmth restored.","light")

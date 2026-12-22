@@ -60,6 +60,8 @@ func _init() -> void:
 	print("PASSED warmth")
 	snowball()
 	print("PASSED snowball")
+	candles()
+	print("PASSED candles")
 	quit()
 
 func motion() -> void:
@@ -371,3 +373,19 @@ func snowball() -> void:
 	suite.player.pos=Vector2(8,3)
 	suite._frames(24)
 	assert(suite.brain.events.back().target==Vector2(8,0))
+
+func candles() -> void:
+	var w:=preload("res://scripts/space.gd").new()
+	w.setup(4,{})
+	var q:=preload("res://scripts/quests.gd").new()
+	q.r=preload("res://scripts/run_state.gd").new()
+	q.r.level=4
+	q.w=w
+	q.r.take("lighter","Lighter")
+	assert(w.candles.size()==3 and w.safe(w.start))
+	q.penalty=5
+	q.r.warmth=26
+	q.climate(.016,w.start)
+	assert(q.r.warmth==100 and q.penalty==0)
+	for i in [1,2,4,5]:q.winter("wick"+str(i))
+	assert(w.candles.size()==7)

@@ -184,6 +184,13 @@ func refresh()->void:
 		var visible_now:=q.active(id)
 		stage.actors[id].visible=visible_now
 		if visible_now:choices.append(id)
+	if run.level==4:
+		for id:String in world.items:
+			if id.begins_with("wick") or id=="torch":
+				var on:=not q.active(id)
+				stage.actors[id].visible=true
+				stage.actors[id].get_node("Flame").visible=on
+				stage.tags[id].text="Warmth" if on else "Ignite "+str(world.labels[id])
 	if run.level==2:
 		stage.test_lane(q.glue!=Vector2.INF)
 		stage.actors.patch.visible=true
@@ -197,6 +204,7 @@ func tool()->String:
 	if run.level==0 and run.has("bait"):return "meatloaf"
 	if run.level==1 and run.has("sling"):return "slingshot"
 	if run.level==2 and run.has("adhesive"):return "glue"
+	if run.level==4:return "lighter"
 	return "empty"
 
 func journal()->void:
@@ -215,6 +223,7 @@ func interact(id:String)->void:
 		pl.hide(id)
 		ui.caption("Hidden  •  Use interact to leave")
 		return
+	if id.begins_with("wick") or id=="torch":hands.play("light")
 	if id=="patch":hands.play("pour")
 	q.use(id,pl.pos)
 	outcome()

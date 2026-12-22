@@ -132,6 +132,10 @@ func setup(space:Space)->void:
 	enemy.setup(w.index)
 
 func fixture(n:Node3D,id:String)->void:
+	if id.begins_with("wick") or id=="torch":
+		firelight(n,id=="torch")
+		if id=="torch":tags[id].position.y=3.35
+		return
 	if id=="key":return
 	props.build(n,id,w.index)
 	tags[id].position.y=props.height(id)
@@ -168,3 +172,21 @@ func test_lane(poured:bool)->void:
 		f.egg(patch,Vector3(sin(i*34)*.89,.062,cos(i*3)*.85),Vector3(.095,.026,.12),"edfcd1")
 	patch.visible=poured
 	f.finish()
+
+func firelight(n:Node3D,big:bool)->void:
+	var y:=1.86 if big else .91
+	var width:=.28 if big else .085
+	f.rod(n,Vector3.ZERO,Vector3.UP*(y*.63),width*1.45,width*.85,"af773c")
+	f.rod(n,Vector3.UP*(y*.63),Vector3.UP*y,width*.8,width*1.55 if big else width*.9,"a95c27" if big else "fff3b4")
+	var flame:=f.joint(n,Vector3.UP*y,"Flame")
+	f.rod(flame,Vector3.ZERO,Vector3.UP*width*4.6,width*1.2,.01,"ff9c31",8,true)
+	f.egg(flame,Vector3.UP*width,Vector3(1.22,1.5,1.22)*width,"ffef82",8,4,true)
+	var shine:=OmniLight3D.new()
+	flame.add_child(shine)
+	shine.light_color=Color("ff913b")
+	shine.light_energy=4 if big else 2.3
+	shine.omni_range=8 if big else 4
+	if not big:
+		for k in 36:
+			var a:=k*TAU/36
+			f.box(flame,Vector3(cos(a)*3,.04-y,sin(a)*3),Vector3(.07,.02,.25),"ffdf81",Vector3(0,-a,0),true)
