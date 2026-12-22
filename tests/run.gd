@@ -46,6 +46,8 @@ func _init() -> void:
 	print("PASSED recipe")
 	core()
 	print("PASSED core")
+	power()
+	print("PASSED power")
 	quit()
 
 func motion() -> void:
@@ -257,3 +259,16 @@ func core() -> void:
 	s.brain.lure_oven()
 	s._until("core")
 	assert(not s.brain.shoot(false) and s.brain.shoot(true) and not s.brain.shoot(true))
+
+func power() -> void:
+	var q:=preload("res://scripts/quests.gd").new()
+	q.r=preload("res://scripts/run_state.gd").new()
+	q.r.level=1
+	q.answer("wires","132")
+	assert(q.noise_radius==18 and not q.r.has("wires"))
+	q.answer("wires","312")
+	q.sweets("lever")
+	assert(not q.r.travel())
+	q.give("vial","Spell")
+	q.sweets("lever")
+	assert(q.r.travel() and q.r.has("vial"))

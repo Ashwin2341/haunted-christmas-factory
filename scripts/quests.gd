@@ -69,6 +69,10 @@ const RIDDLE:="The tree comes before the gift. The bell rings right after the tr
 func answer(id:String,s:String)->void:
 	begin()
 	if not r.check_lock(id,s):
+		if id=="wires":
+			noise_radius=r.cfg.sparks
+			fail("Sparks! The cables disconnected. Check the diagram.")
+			return
 		fail("Incorrect. Check the clues and try again.")
 		return
 	match id:
@@ -210,3 +214,11 @@ func sweets(id:String)->void:
 			r.refill()
 			say("Five hard candies. Return here for more.")
 		"ovenhint","oven":note("Baker’s orders","The heat exposes his heart for three seconds. Throw a loose part near the oven, then hit the glowing core with hard candy. Refill by the bench. Storage is northwest, Repair northeast, Oven southeast.")
+		"diagram":note("Wall diagram","Match the symbols on the loose cables to their terminals. Circle goes to 3, square to 1 and triangle to 2.")
+		"wires":ask("wires","wiring","Use the wall diagram beside the lift. A short circuit will make noise.")
+		"lever":
+			if not r.has("vial"):fail("Collect the sealed vial first.")
+			elif not r.has("wires"):fail("The cables are disconnected.")
+			else:
+				r.flags.lever=true
+				say("Power flows to the elevator.","unlock")
