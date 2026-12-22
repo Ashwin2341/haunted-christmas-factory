@@ -64,6 +64,8 @@ func _init() -> void:
 	print("PASSED candles")
 	thaw()
 	print("PASSED thaw")
+	seal()
+	print("PASSED seal")
 	quit()
 
 func motion() -> void:
@@ -410,3 +412,15 @@ func thaw() -> void:
 	q.tick(8)
 	q.use("ice",w.items.ice)
 	assert(not q.active("ice") and r.bag.size()==2 and r.travel())
+
+func seal() -> void:
+	var q:=preload("res://scripts/quests.gd").new()
+	q.r=preload("res://scripts/run_state.gd").new()
+	q.r.level=5
+	q.use("tree",Vector2.ZERO)
+	assert(q.failed and not q.r.has("weapon"))
+	for id in ["part1","part2","part3","part4","part5","ice","vial"]:q.give(id,id)
+	q.use("tree",Vector2.ZERO)
+	assert(q.kind=="assembly")
+	q.r.phase=1
+	assert(not q.active("tree"))

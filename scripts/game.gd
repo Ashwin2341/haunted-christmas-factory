@@ -118,6 +118,12 @@ func frame(dt:float)->void:
 		"opening":
 			lines=q.story.opening
 			duration=run.cfg.opening
+		"assembly":
+			lines=q.story.assembly
+			duration=run.cfg.assembly
+			stage.reveal(minf(1,elapsed/(duration*.5)))
+			hands.equip("cannon" if elapsed>=duration*.5 else "empty")
+			hands.animate(dt,0)
 		"lift":
 			lines=[q.story.memory[run.level-1]]
 			duration=run.cfg.lift_time
@@ -133,11 +139,19 @@ func frame(dt:float)->void:
 				build_floor()
 			elif outer:outer.beat(part)
 			if part==2:audio.play("bang")
-		ui.show_panel("film",{"title":"CHRISTMAS EVE" if film=="opening" else "THE LIFT","text":lines[part],"skip":true})
+		ui.show_panel("film",{"title":{"opening":"CHRISTMAS EVE","lift":"THE LIFT","assembly":"THE SEAL"}[film],"text":lines[part],"skip":true})
 
 func end_film()->void:
 	var was:=film
 	film=""
+	if was=="assembly":
+		run.phase=1
+		run.take("weapon","Enchanted Hand Cannon")
+		store()
+		ai.start_boss(1)
+		refresh()
+		ui.show_panel("play")
+		return
 	if was=="opening" and beat==3:
 		ui.show_panel("play")
 	else:build_floor()
@@ -184,6 +198,12 @@ func refresh()->void:
 		var visible_now:=q.active(id)
 		stage.actors[id].visible=visible_now
 		if visible_now:choices.append(id)
+	if run.level==5:
+		stage.actors.tree.visible=true
+		stage.tags.tree.visible=run.phase==0
+		stage.seal.visible=not run.has("won")
+		stage.portal.visible=run.has("won")
+		stage.storm.emitting=not run.has("won")
 	if run.level==4:
 		for id:String in world.items:
 			if id.begins_with("wick") or id=="torch":
@@ -205,6 +225,7 @@ func tool()->String:
 	if run.level==1 and run.has("sling"):return "slingshot"
 	if run.level==2 and run.has("adhesive"):return "glue"
 	if run.level==4:return "lighter"
+	if run.level==5 and run.phase>0:return "cannon"
 	return "empty"
 
 func journal()->void:
@@ -230,6 +251,14 @@ func interact(id:String)->void:
 
 func outcome()->void:
 	if q.effect=="melt":shots.clear()
+	if q.kind=="assembly":
+		pl.pos=Vector2(0,-9.75)
+		pl.yaw=0
+		pl.pitch=0
+		sync(0)
+		audio.play("chime")
+		cinema("assembly")
+		return
 	if q.kind=="travel":
 		store()
 		audio.play("lift")
@@ -410,7 +439,7 @@ func sync(dt:float)->void:
 		stage.tags.ice.text="Unknown Fragment VI" if run.thaw<=0 else "Melting  •  %ds" % ceili(run.thaw)
 		stage.tags.ice.position.y=1.29+1.35*run.thaw/float(run.cfg.thaw)
 	if ai.state=="dead":dead_time+=dt
-	stage.enemy.visible=dead_time<1.4
+	stage.enemy.visible=dead_time<1.4 and (run.level!=5 or ai.phase>0)
 	stage.enemy.position=stage.v(ai.pos,ai.height)
 	stage.enemy.rotation.y=atan2(-ai.facing.x,-ai.facing.y)
 	stage.enemy.animate(dt,ai.state,ai.progress,ai.speed)

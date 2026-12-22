@@ -146,7 +146,10 @@ func fixture(n:Node3D,id:String)->void:
 		f.egg(n,Vector3.UP*.73,Vector3(.27,.27,.14),"81faff",12,6,true)
 		tags[id].position.y=2.64
 		return
-	if id=="key":return
+	if id=="tree":
+		rooftop(n)
+		return
+	if id=="key" or id=="patch":return
 	props.build(n,id,w.index)
 	tags[id].position.y=props.height(id)
 
@@ -200,3 +203,53 @@ func firelight(n:Node3D,big:bool)->void:
 		for k in 36:
 			var a:=k*TAU/36
 			f.box(flame,Vector3(cos(a)*3,.04-y,sin(a)*3),Vector3(.07,.02,.25),"ffdf81",Vector3(0,-a,0),true)
+
+var seal:Node3D
+var portal:Node3D
+var pieces:Array[Node3D]=[]
+var storm:CPUParticles3D
+func rooftop(n:Node3D)->void:
+	var root:=f.joint(n,Vector3(0,0,-3),"Pine")
+	f.rod(root,Vector3.ZERO,Vector3.UP*6,1.85,1.09,"4c2b2d",12)
+	for i in 7:
+		var radius:=5.0-i*.59
+		var bottom:=3.42+i*1.40
+		f.rod(root,Vector3.UP*bottom,Vector3.UP*(bottom+4.2),radius,.12,"164941" if i%2==0 else "24584a",12)
+		f.rod(root,Vector3.UP*(bottom+.63),Vector3.UP*(bottom+4.34),radius*.90,.06,"b8d5db",12)
+		for j in 22:
+			var angle:=j*TAU/22
+			f.egg(root,Vector3(cos(angle)*radius,bottom+.13*sin(4*angle),sin(angle)*radius),Vector3.ONE*.12,["ffc675","cd4249","80ece9"][j%3],6,4,true)
+	for j in 5:
+		f.box(root,Vector3.UP*14.65,Vector3(.21,2,.2),"ffdd73",Vector3(0,0,j*PI/5),true)
+	portal=f.joint(root,Vector3(0,0,1.81))
+	f.box(portal,Vector3.UP*1.41,Vector3(2.6,2.82,.12),"fff0a4",Vector3.ZERO,true)
+	portal.visible=false
+	seal=f.joint(root,Vector3(0,0,1.87))
+	f.box(seal,Vector3.UP*1.42,Vector3(2.3,2.84,.21),"722a31")
+	f.hoop(seal,Vector3(0,1.47,.2),Vector2(.77,.77),.055,"ffd678",true)
+	for j in 6:
+		var piece:=f.joint(seal,Vector3(0,1.47,.2))
+		f.egg(piece,Vector3.ZERO,Vector3(.13,.15,.16),"9bfaff",6,4,true)
+		pieces.append(piece)
+	reveal(0)
+	storm=CPUParticles3D.new()
+	add_child(storm)
+	storm.position.y=14
+	storm.amount=1850
+	storm.lifetime=6.5
+	storm.preprocess=5
+	storm.emission_shape=CPUParticles3D.EMISSION_SHAPE_BOX
+	storm.emission_box_extents=Vector3(24,1,24)
+	storm.direction=Vector3(.4,-1,0)
+	storm.gravity=Vector3(0,-.9,0)
+	storm.initial_velocity_min=2.9
+	storm.initial_velocity_max=4
+	storm.mesh=BoxMesh.new()
+	storm.mesh.size=Vector3(.045,.092,.045)
+	light(Vector3(0,2.3,-11),"ffa045",3.3,6)
+
+func reveal(t:float)->void:
+	for j in pieces.size():
+		var angle:=TAU*j/6+t*TAU
+		var radius:=.62*(1-t)
+		pieces[j].position=Vector3(cos(angle)*radius,1.47+sin(angle)*radius,.25+t*.65)

@@ -170,6 +170,7 @@ func active(id:String)->bool:
 	if id=="fuse":return r.has("dial") and not r.has("fuse")
 	if id=="switch":return not r.has("power")
 	if id.begins_with("wick"):return id not in ["wick0","wick3","wick6"] and not r.has(id)
+	if id=="tree":return r.phase==0
 	if id=="key":return r.has("trapped") and not r.has("key")
 	if id=="patch":return not r.has("trapped")
 	if id=="bench":return not r.has("sling")
@@ -197,6 +198,7 @@ func use(id:String,p:Vector2)->void:
 		2:toys(id,p)
 		3:wrapping(id)
 		4:winter(id)
+		5:roof(id)
 
 func goal()->String:
 	if r.level==0:
@@ -229,6 +231,10 @@ func goal()->String:
 	if r.level==4:
 		if not r.has("torch"):return "Follow the candles to the great torch in the northeast."
 		if not r.has("ice"):return "The ice is melting. Find the last fragment in the southeast."
+	if r.level==5:
+		if r.has("won"):return "Enter the glowing door in the tree."
+		if r.phase==0:return "Approach the seal on the north tree."
+		return "Defeat Vale. Dodge and fire between throws."
 	return "Return to the elevator in the south gallery."
 
 func sweets(id:String)->void:
@@ -347,3 +353,13 @@ func winter(id:String)->void:
 		if not r.has("torch"):fail("Solid ice. Ignite the great torch.")
 		elif r.thaw>0:fail("Thawing   •   %ds" % ceili(r.thaw))
 		else:give("ice","Unknown Fragment VI")
+
+func roof(id:String)->void:
+	if id=="notice":
+		note("Final delivery","Mira marked the tree on the north side of the roof. Approach the seal. Keep moving between the chimneys when the bells sound.")
+	elif id=="tree" and r.phase==0:
+		for k in ["part1","part2","part3","part4","part5","ice","vial"]:
+			if not r.has(k):
+				fail("Bring the six fragments and the enchantment.")
+				return
+		kind="assembly"
