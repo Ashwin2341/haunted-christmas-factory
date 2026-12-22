@@ -44,6 +44,8 @@ func _init() -> void:
 	print("PASSED bait")
 	recipe()
 	print("PASSED recipe")
+	core()
+	print("PASSED core")
 	quit()
 
 func motion() -> void:
@@ -247,3 +249,11 @@ func recipe() -> void:
 	assert(q.failed and q.r.bag.size()==3)
 	for id in ["pliers","bench","candy"]:q.use(id,Vector2.ZERO)
 	assert(q.r.bag.has("sling") and q.r.candy==5)
+
+func core() -> void:
+	var s:=preload("res://tests/test_brain.gd").new()
+	s._setup(1)
+	assert(not s.brain.shoot(true))
+	s.brain.lure_oven()
+	s._until("core")
+	assert(not s.brain.shoot(false) and s.brain.shoot(true) and not s.brain.shoot(true))

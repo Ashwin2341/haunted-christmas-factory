@@ -48,6 +48,7 @@ func _ready()->void:
 	menu()
 
 func clear_scene()->void:
+	shots.clear()
 	for obj:Node in [outer,stage]:
 		if is_instance_valid(obj):
 			remove_child(obj)
@@ -151,6 +152,9 @@ func build_floor()->void:
 	world.setup(run.level,run.flags)
 	ai=Brain.new()
 	ai.setup(run.level,world,world.route)
+	if run.level==1 and run.has("defeated"):
+		ai.state="dead"
+		dead_time=5
 	pl=Player.new()
 	pl.pos=world.start
 	pl.yaw=PI*.5 if run.level!=5 else 0.0
@@ -299,6 +303,7 @@ func debug_start(index:int)->void:
 
 func use_tool()->void:
 	if tool()=="meatloaf":toss()
+	elif tool() in ["slingshot","cannon"]:fire()
 	else:interact(focus)
 
 func hurt(reason:String)->void:
@@ -322,6 +327,12 @@ func consume()->void:
 		match e.type:
 			"cue":cue(e.sound,e.text)
 			"hit":hurt(ai.config.name)
+			"defeat":
+				if run.level==1:
+					run.flags.defeated=true
+					ui.toast("The core shatters. Collect the sealed vial.")
+					refresh()
+					store()
 			"bait_end":
 				q.bait=Vector2.INF
 				var food:=stage.get_node_or_null("Meatloaf")
@@ -348,6 +359,7 @@ func _physics_process(dt:float)->void:
 	run.grace=maxf(0,run.grace-dt)
 	movement(dt)
 	throw_tick(dt)
+	projectiles(dt)
 	var hidden_pos:Vector2=world.items.get(pl.hidden,Vector2.INF)
 	ai.tick(dt,pl.sensory(noises,hidden_pos,q.glue,q.music>0,world.safe(pl.pos)))
 	noises.clear()
@@ -360,6 +372,8 @@ func sync(dt:float)->void:
 	hands.animate(dt,pl.speed)
 	hands.visible=pl.hidden==""
 	stage.animate(dt,camera.position,ui.settings.flash)
+	if ai.state=="dead":dead_time+=dt
+	stage.enemy.visible=dead_time<1.4
 	stage.enemy.position=stage.v(ai.pos,ai.height)
 	stage.enemy.rotation.y=atan2(-ai.facing.x,-ai.facing.y)
 	stage.enemy.animate(dt,ai.state,ai.progress,ai.speed)
@@ -369,4 +383,43 @@ func sync(dt:float)->void:
 	var debug:=""
 	if OS.is_debug_build() and debug_view:
 		debug="F3     1–6 skip   %s   %s\nSeen %s  timer %.1f   sight %s\nHearing %s  •  position %s" % [ai.state,ai.cause,ai.last_known,ai.timer,ai.config.sight,ai.config.hearing,pl.pos.round()]
-	ui.hud({"title":world.plan.title,"lives":run.lives,"objective":q.goal(),"prompt":prompt,"warmth":-1,"ammo":("Meatloaf   •   "+ui.hint("throw_prop")+" throw" if run.has("bait") else ""),"hp":-1,"hidden":pl.hidden!="","debug":debug,"cross":true})
+	ui.hud({"title":world.plan.title,"lives":run.lives,"objective":q.goal(),"prompt":prompt,"warmth":-1,"ammo":ammo(),"hp":-1,"hidden":pl.hidden!="","debug":debug,"cross":true})
+
+var shots:=preload("res://scripts/shots.gd").new()
+func fire()->void:
+	if reload_time>0 or ai.state in ["crash","dead"]:return
+	var candy:=run.level==1
+	if candy:
+		if run.candy<=0:
+			ui.toast("Refill hard candy in the Repair room.")
+			return
+		run.candy-=1
+		store()
+	var start:=camera.position
+	var velocity:Vector3=-camera.global_basis.z*float(run.cfg.candy_speed if candy else run.cfg.shot_speed)
+	shots.add(orb(start,.085 if candy else .18,"ff5975" if candy else "e7fcff"),start,velocity,"candy" if candy else "cannon")
+	hands.play("fire")
+	audio.play("shot" if candy else "cannon")
+	reload_time=.38 if candy else float(run.cfg.reload)
+	damage_wave=.04 if candy else .11
+
+func projectiles(dt:float)->void:
+	reload_time=maxf(0,reload_time-dt)
+	var centre:=stage.v(ai.pos,ai.height+float(run.cfg.hit_height if run.level==1 else run.cfg.boss_height))
+	for result in shots.tick(dt,world,stage.v(pl.pos,1.1),centre):
+		if result in ["body","core","cannon"]:
+			if ai.shoot(result!="body"):audio.play("impact")
+			if ai.state in ["crash","dead"]:
+				shots.clear()
+				break
+		elif result=="snow":
+			if not world.safe(pl.pos) and not run.has("torch"):
+				q.penalty=run.cfg.penalty_time
+				run.warmth=maxf(0,run.warmth-float(run.cfg.snow_hit))
+				cue("cold","Freezing faster")
+		else:hurt("Hit by a rooftop attack")
+
+func ammo()->String:
+	if tool()=="meatloaf":return ui.hint("throw_prop")+"   Throw meatloaf"
+	if tool()=="slingshot":return "%s Throw     %s Fire    •    %d / 5" % [ui.hint("throw_prop"),ui.hint("use"),run.candy]
+	return ""

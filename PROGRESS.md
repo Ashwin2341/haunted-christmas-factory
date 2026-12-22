@@ -31,7 +31,7 @@ Tasks run in order. PASS refers to the named check only. Hardware and player sig
 - T27 | PASS Full 12-second window from arrival, invalid throws can be refetched | Next T28
 - T28 | PASS Playable prison, scripted interaction route to lift after long search in tests/play.gd | Next T29
 - T29 | PASS Real workbench recipe, failure rollback and refill | Next T30
-- T30 | Pending | Awaiting prior task
+- T30 | PASS Oven lure and open/closed core, body and permanent defeat | Next T31
 - T31 | Pending | Awaiting prior task
 - T32 | Pending | Awaiting prior task
 - T33 | Pending | Awaiting prior task

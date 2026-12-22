@@ -126,6 +126,10 @@ func toss(at:Vector2)->void:
 			say("The hound follows the meatloaf.","throw")
 		else:fail("Throw inside the hound room. There’s more in the fridge.")
 	else:
+		if r.level==1 and at.distance_to(w.items.oven)<=float(r.cfg.oven) and not r.has("defeated"):
+			ai.lure_oven()
+			say("The oven calls him. Watch his chest.","throw")
+			return
 		noise_radius=r.cfg.prop
 		say("Loose part thrown.","throw")
 
@@ -196,6 +200,7 @@ func goal()->String:
 
 func sweets(id:String)->void:
 	match id:
+		"vial":give("vial","Unknown Enchantment I")
 		"frame","band","handle","pliers":give(id,w.labels[id])
 		"bench":
 			if r.recipe(["frame","band","handle","pliers"],"sling","Slingshot"):
