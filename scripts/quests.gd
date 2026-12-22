@@ -101,3 +101,17 @@ func kitchen(id:String)->void:
 			else:
 				give("bait","Meatloaf")
 		"stove":give("stove","Maintenance key")
+
+func machine(id:String)->void:
+	match id:
+		"dial":ask(id,"symbols",RIDDLE if r.has("box") else "The instructions are locked in the Cells.")
+		"fuse":
+			if r.unlock("service","stove"):give("fuse","Elevator fuse")
+			else:fail("Find the maintenance key behind the stove.")
+		"switch":
+			if r.unlock("installed","fuse"):
+				say("Fuse fitted. Use the switch again.","unlock")
+			elif r.has("installed"):
+				r.flags.power=true
+				say("Power restored.","door")
+			else:fail("A fuse is missing. Check the Punishment Room.")

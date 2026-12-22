@@ -26,7 +26,7 @@ Tasks run in order. PASS refers to the named check only. Hardware and player sig
 - T22 | PASS Basement generated with closed locks and all interaction anchors | Next T23
 - T23 | PASS Drawing clues and correct box produce note and kitchen key | Next T24
 - T24 | PASS Locked fridge, drawer and maintenance key | Next T25
-- T25 | Pending | Awaiting prior task
+- T25 | PASS Four dials, service key, fuse install and power restoration | Next T26
 - T26 | Pending | Awaiting prior task
 - T27 | Pending | Awaiting prior task
 - T28 | Pending | Awaiting prior task

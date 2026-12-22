@@ -36,6 +36,8 @@ func _init() -> void:
 	print("PASSED cells")
 	kitchen()
 	print("PASSED kitchen")
+	fuse()
+	print("PASSED fuse")
 	quit()
 
 func motion() -> void:
@@ -198,3 +200,11 @@ func kitchen() -> void:
 	assert(not q.r.has("bait"))
 	for id in ["drawer","fridge","stove"]:q.kitchen(id)
 	assert(q.r.has("bait") and q.r.has("stove"))
+
+func fuse() -> void:
+	var q:=preload("res://scripts/quests.gd").new()
+	q.r=preload("res://scripts/run_state.gd").new()
+	q.answer("dial","0123")
+	q.kitchen("stove")
+	for id in ["fuse","switch","switch"]:q.machine(id)
+	assert(q.r.has("secret") and q.r.has("power") and not q.r.bag.has("fuse"))
