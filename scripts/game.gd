@@ -184,6 +184,7 @@ func refresh()->void:
 
 func tool()->String:
 	if run.level==0 and run.has("bait"):return "meatloaf"
+	if run.level==1 and run.has("sling"):return "slingshot"
 	return "empty"
 
 func journal()->void:

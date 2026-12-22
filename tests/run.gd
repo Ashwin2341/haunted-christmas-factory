@@ -42,6 +42,8 @@ func _init() -> void:
 	print("PASSED territory")
 	bait()
 	print("PASSED bait")
+	recipe()
+	print("PASSED recipe")
 	quit()
 
 func motion() -> void:
@@ -234,3 +236,14 @@ func bait() -> void:
 	q.toss(q.ai.pos)
 	q.ai.tick(.01,{"pos":Vector2.ZERO,"hidden":false})
 	assert(q.ai.state=="eat" and q.ai.timer==12.0)
+
+func recipe() -> void:
+	var q:=preload("res://scripts/quests.gd").new()
+	q.r=preload("res://scripts/run_state.gd").new()
+	q.w=preload("res://scripts/space.gd").new()
+	q.w.setup(1,{})
+	q.r.level=1
+	for id in ["handle","frame","band","bench"]:q.use(id,Vector2.ZERO)
+	assert(q.failed and q.r.bag.size()==3)
+	for id in ["pliers","bench","candy"]:q.use(id,Vector2.ZERO)
+	assert(q.r.bag.has("sling") and q.r.candy==5)

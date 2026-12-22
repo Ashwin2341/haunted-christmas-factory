@@ -153,6 +153,8 @@ func active(id:String)->bool:
 		return not r.has("kitchen")
 	if id=="fuse":return r.has("dial") and not r.has("fuse")
 	if id=="switch":return not r.has("power")
+	if id=="bench":return not r.has("sling")
+	if id=="vial":return r.has("defeated") and not r.has("vial")
 	return not r.has(id)
 
 func use(id:String,p:Vector2)->void:
@@ -171,6 +173,7 @@ func use(id:String,p:Vector2)->void:
 			kitchen(id)
 			machine(id)
 			chamber(id,p)
+		1:sweets(id)
 
 func goal()->String:
 	if r.level==0:
@@ -184,4 +187,21 @@ func goal()->String:
 		if not r.has("book"):return "Read Mira’s book in the chamber."
 		if r.missing().size()>(0 if r.has("power") else 1):return "Find the five fragments. Open the shortcut."
 		if not r.has("power"):return "Fit the fuse and switch on the lift."
+	if r.level==1:
+		if not r.has("sling"):return "Find the hall frame, Storage band and pliers, then repair the slingshot in the northeast."
+		if not r.has("defeated"):return "Refill at the bench. Throw near the southeast oven. Shoot the glowing core."
+		if not r.has("vial"):return "Collect the vial near the oven."
+		if not r.has("lever"):return "Read the lift diagram. Connect the cables and pull the lever."
 	return "Return to the elevator in the south gallery."
+
+func sweets(id:String)->void:
+	match id:
+		"frame","band","handle","pliers":give(id,w.labels[id])
+		"bench":
+			if r.recipe(["frame","band","handle","pliers"],"sling","Slingshot"):
+				say("Slingshot repaired. Stock up at the dispenser.","unlock")
+			else:fail("Needs a frame, band, pliers, handle and trigger.")
+		"candy":
+			r.refill()
+			say("Five hard candies. Return here for more.")
+		"ovenhint","oven":note("Baker’s orders","The heat exposes his heart for three seconds. Throw a loose part near the oven, then hit the glowing core with hard candy. Refill by the bench. Storage is northwest, Repair northeast, Oven southeast.")
