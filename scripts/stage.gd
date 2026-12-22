@@ -135,3 +135,13 @@ func animate(dt:float,at:Vector3,flash:bool)->void:
 	lamp.position=at
 	if lights.size() and flash:
 		lights[0].light_energy=3.65+.14*sin(elapsed*11.2)+.18*sin(elapsed*18)
+
+func mark_guard()->void:
+	var line:Array=[]
+	for k in 41:
+		var a:=PI*(float(k)/40.0+.5)
+		var p:=Vector3(13,.026,-7)+Vector3(cos(a),0,sin(a))*float(w.tune.territory)
+		line.append(p)
+		if k%2==0:f.box(base,p,Vector3(.16,.03,.46),"ff5841",Vector3(0,-a,0),true)
+	f.chain(base,line,.045,"ff5734",true)
+	f.finish()

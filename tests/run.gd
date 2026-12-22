@@ -38,6 +38,8 @@ func _init() -> void:
 	print("PASSED kitchen")
 	fuse()
 	print("PASSED fuse")
+	territory()
+	print("PASSED territory")
 	quit()
 
 func motion() -> void:
@@ -208,3 +210,9 @@ func fuse() -> void:
 	q.kitchen("stove")
 	for id in ["fuse","switch","switch"]:q.machine(id)
 	assert(q.r.has("secret") and q.r.has("power") and not q.r.bag.has("fuse"))
+
+func territory() -> void:
+	var w:=preload("res://scripts/space.gd").new()
+	w.setup(0,{})
+	assert(w.territory(Vector2(8.01,-7)) and not w.territory(Vector2(7.99,-7)))
+	preload("res://tests/test_brain.gd").new().basement()

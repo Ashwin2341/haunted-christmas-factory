@@ -27,7 +27,7 @@ Tasks run in order. PASS refers to the named check only. Hardware and player sig
 - T23 | PASS Drawing clues and correct box produce note and kitchen key | Next T24
 - T24 | PASS Locked fridge, drawer and maintenance key | Next T25
 - T25 | PASS Four dials, service key, fuse install and power restoration | Next T26
-- T26 | Pending | Awaiting prior task
+- T26 | PASS 5 m marked boundary, immediate pursuit and bait priority | Next T27
 - T27 | Pending | Awaiting prior task
 - T28 | Pending | Awaiting prior task
 - T29 | Pending | Awaiting prior task
