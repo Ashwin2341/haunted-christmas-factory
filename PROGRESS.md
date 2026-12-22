@@ -44,7 +44,7 @@ Tasks run in order. PASS refers to the named check only. Hardware and player sig
 - T40 | PASS Assembly needs six fragments plus spell, locked after reveal | Next T41
 - T41 | PASS All three air attacks, no repeats, invulnerable crash and both phase retries | Next T42
 - T42 | PASS Three grounded hits and single defeat. Door and credits covered by full regression | Next T43
-- T43 | Pending | Awaiting prior task
+- T43 | PASS six floor scenes, lights, occluded tags, parcel symbols and candle states. Human visual review pending | Next T44
 - T44 | Pending | Awaiting prior task
 - T45 | Pending | Awaiting prior task
 - T46 | Pending | Awaiting prior task

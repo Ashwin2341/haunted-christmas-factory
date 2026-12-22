@@ -161,7 +161,7 @@ func chamber(id:String,p:Vector2)->void:
 			else:fail("Locked. Feel underneath Mira’s desk.")
 		"tiny":give(id,"Taped drawer key")
 		"part1","part3","part4","part5":give(id,"Unknown Fragment "+["I","II","III","IV","V"][int(id.right(1))-1])
-		"hint":note("Keeper’s rule","Do not cross the red arc. Throw meatloaf inside the room. The beast ignores you as it approaches the food and eats. Unbar the passage inside the old room to get back.")
+		"hint":note("Keeper’s rule","Do not cross the dashed arc unprotected. Throw meatloaf inside the room. The beast ignores you as it approaches the food and eats. Unbar the passage inside the old room to get back.")
 		"note":note("Loose page","A sixth piece sleeps in the ice. The drawer key is taped beneath my desk. Unbolt the south passage from here and take the long route to the lift.")
 
 func active(id:String)->bool:
@@ -307,7 +307,7 @@ func wrapping(id:String)->void:
 				r.flags.linked=true
 				music=r.cfg.music
 				say("Music on. The Elf follows it for 30 seconds.","music")
-		"ledger":note("Elf’s ledger","The one without a name wears green and gold.\nLook for the two crossed ribbons and the star-shaped bow. A ribbon key opens it.")
+		"ledger":note("Elf’s ledger","The one without a name wears green and gold.\nLook for two diamonds and no name tag. A ribbon key opens it.")
 		"ribbon":give(id,"Ribbon key")
 		"wrong","wrong2":
 			noise_radius=12

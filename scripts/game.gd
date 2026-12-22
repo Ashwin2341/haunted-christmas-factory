@@ -233,6 +233,7 @@ func refresh()->void:
 		stage.actors.patch.visible=true
 		stage.tags.patch.visible=not run.has("trapped")
 		world.labels.patch="Scrape up glue" if q.glue!=Vector2.INF else "Pour industrial glue"
+		stage.tags.patch.text=world.labels.patch
 		stage.actors.key.position=stage.v(world.items.key)
 		stage.enemy.set_key_visible(not run.has("key"))
 	hands.equip(tool())
@@ -273,6 +274,7 @@ func outcome()->void:
 		pl.yaw=0
 		pl.pitch=0
 		sync(0)
+		stage.tags.tree.visible=false
 		audio.play("chime")
 		cinema("assembly")
 		return

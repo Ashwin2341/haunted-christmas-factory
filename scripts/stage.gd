@@ -106,13 +106,16 @@ func setup(space:Space)->void:
 		for dx in [-1,1]:
 			f.box(base,Vector3(dx*1.32,1.7,15.74),Vector3(.22,3.4,.28),"bb9658")
 		f.box(base,Vector3(0,3.2,15.77),Vector3(2.7,.3,.22),"b99552")
-		tag(f.joint(self,Vector3(0,0,15.49)),"▲   LIFT",2.7)
+		tag(f.joint(self,Vector3(0,0,15.49)),"▲   LIFT",2.93)
 	for id:String in w.items:
 		var anchor:=f.joint(self,v(w.items[id]),id)
 		actors[id]=anchor
 		var hidden:=id.begins_with("hide")
 		var special:=w.doors.has(id)
 		var label:String=w.labels[id]
+		if id in ["gift","wrong","wrong2"]:
+			label+=("   ○ ○" if id=="wrong2" else "   ◇ ◇")
+			w.labels[id]=label
 		tags[id]=tag(anchor,label,2.07 if special or hidden else 1.62,"a7e3db" if hidden else "ffdf95",28)
 		if special:
 			var rr:Rect2=w.doors[id]
@@ -156,8 +159,8 @@ func fixture(n:Node3D,id:String)->void:
 func animate(dt:float,at:Vector3,flash:bool)->void:
 	elapsed+=dt
 	lamp.position=at
-	if lights.size() and flash:
-		lights[0].light_energy=3.65+.14*sin(elapsed*11.2)+.18*sin(elapsed*18)
+	if lights.size():
+		lights[0].light_energy=3.65+(.14*sin(elapsed*11.2)+.18*sin(elapsed*18) if flash else 0.0)
 
 func mark_guard()->void:
 	var line:Array=[]
