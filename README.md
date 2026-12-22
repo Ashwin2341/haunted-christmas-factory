@@ -4,9 +4,11 @@
 
 Alex’s last delivery of Christmas Eve takes them into the closed Vale Toy Factory. Find out who left the drawings, learn each guard’s rules and get to the tree on the roof.
 
+[Walkthrough with maps and puzzle answers](docs/Factory-Walkthrough.pdf) · [Installation](docs/INSTALL.txt) · [Test results](docs/QA.md)
+
 ## Start playing
 
-Choose the ZIP for your platform. Extract the whole archive into a new folder. Neither the editor nor an internet connection is needed.
+Open **Releases** on GitHub and choose the v1.0.0 ZIP for your platform. Extract the whole archive into a new folder. Neither the editor nor an internet connection is needed.
 
 - **Apple Silicon Mac** — Open `HauntedChristmasFactory.app`. The app is ad hoc signed and has no Apple notarization.
 - **Windows x86-64** — Open `HauntedChristmasFactory.exe`. Keep `HauntedChristmasFactory.pck` beside it. The executable is unsigned.
@@ -56,6 +58,18 @@ The build script imports assets and launches a headless smoke test. The verifier
 For just the full route after import, run `"$GODOT" --headless --path . --quit-after 300 -- --factory-test`. The test flag is active only in headless mode and uses an isolated run slot. An optional graphics capture test, `"$GODOT" --path . --script tests/renders.gd`, requires a working display. Set FACTORY_CAPTURES to a writable directory or look in the user-data captures folder.
 
 The source includes all WAVs and maps. Running `python3 tests/layout.py` regenerates the plans and six SVGs. Running `python3 tools/generate_audio.py` regenerates the sound files and requires NumPy. Neither step is necessary for an ordinary build.
+
+## Repository guide
+
+|Folder|What it contains|
+|---|---|
+|[scenes](scenes) and [scripts](scripts)|The [entry scene](scenes/factory.tscn), [main game loop](scripts/game.gd), [enemy AI](scripts/brain.gd), [puzzles](scripts/quests.gd), saves and interface|
+|[data](data)|Floor layouts, enemy behaviour, tuning values and story text|
+|[assets](assets)|The game icon and 53 original audio files. The scripts generate 3D models during play.|
+|[tests](tests) and [tools](tools)|Regression tests, performance checks, map generator and audio synthesis|
+|[docs](docs)|Player walkthrough, floor maps, design notes, test results and engine notices|
+
+The playable builds belong in GitHub Releases. The [v1.0.0 checksums](docs/SHA256SUMS.txt) cover the Windows and Mac packages, the original source ZIP and the walkthrough. GitHub’s automatically generated source archives can have different checksums.
 
 ## Project records
 

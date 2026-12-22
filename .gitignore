@@ -5,3 +5,19 @@ exports/
 *.log
 *.tmp
 __pycache__/
+
+# Local editor state, credentials and packaged builds
+.export_credentials.cfg
+export_credentials.cfg
+.env
+.env.*
+*.p12
+*.pfx
+*.key
+*.keystore
+*.zip
+*.pck
+*.exe
+*.app/
+*.bundle
+*.bak
