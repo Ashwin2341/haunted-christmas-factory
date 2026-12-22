@@ -370,6 +370,8 @@ func _physics_process(dt:float)->void:
 		return
 	if ui.mode!="play" or not stage:return
 	run.grace=maxf(0,run.grace-dt)
+	q.tick(dt)
+	audio.ambience(run.level,q.music>0,(run.level==4 and run.has("torch")) or run.has("won"))
 	movement(dt)
 	throw_tick(dt)
 	projectiles(dt)
@@ -433,6 +435,8 @@ func projectiles(dt:float)->void:
 		else:hurt("Hit by a rooftop attack")
 
 func ammo()->String:
+	if q.music>0:return "Carol   •   %ds" % ceili(q.music)
+	if q.cooldown>0:return "Music ready in %ds" % ceili(q.cooldown)
 	if tool()=="meatloaf":return ui.hint("throw_prop")+"   Throw meatloaf"
 	if tool()=="slingshot":return "%s Throw     %s Fire    •    %d / 5" % [ui.hint("throw_prop"),ui.hint("use"),run.candy]
 	return ""

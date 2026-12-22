@@ -193,6 +193,7 @@ func use(id:String,p:Vector2)->void:
 			chamber(id,p)
 		1:sweets(id)
 		2:toys(id,p)
+		3:wrapping(id)
 
 func goal()->String:
 	if r.level==0:
@@ -217,6 +218,11 @@ func goal()->String:
 			if glue!=Vector2.INF:return "Throw a toy past the glue. Stand still."
 			return "Pour on the southeast test lane." if r.has("adhesive") else "Unlock the northeast cabinet. Fill the pot at the vat."
 		if not r.has("key"):return "Take the key from behind his uniform."
+	if r.level==3:
+		if not r.has("gift"):
+			if not r.has("ribbon"):return "Find the ledger and ribbon key in northwest Storage. Music draws the Elf away."
+			return "Unlock the secret present in the southeast. Check the ledger."
+		if not r.has("keypad"):return "Use the keypad beside the lift. Code   "+r.code
 	return "Return to the elevator in the south gallery."
 
 func sweets(id:String)->void:
@@ -270,3 +276,21 @@ func trapped()->void:
 	r.flags.stuck_at=[ai.pos.x,ai.pos.y]
 	r.flags.stuck_face=[ai.facing.x,ai.facing.y]
 	w.items.key=ai.pos-ai.facing*.42
+
+func tick(dt:float)->void:
+	if music>0:
+		music=maxf(0,music-dt)
+		if music<.00001:
+			music=0
+			cooldown=r.cfg.cool
+	else:cooldown=maxf(0,cooldown-dt)
+
+func wrapping(id:String)->void:
+	match id:
+		"music","remote":
+			if id=="remote" and not r.has("linked"):fail("Start the player in Music Control to pair this switch.")
+			elif music>0 or cooldown>.001:fail("Player busy. Wait for the remote to reset.")
+			else:
+				r.flags.linked=true
+				music=r.cfg.music
+				say("Music on. The Elf follows it for 30 seconds.","music")

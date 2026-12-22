@@ -52,6 +52,8 @@ func _init() -> void:
 	print("PASSED toys")
 	patch()
 	print("PASSED patch")
+	carol()
+	print("PASSED carol")
 	quit()
 
 func motion() -> void:
@@ -304,3 +306,16 @@ func patch() -> void:
 	q.use("key",q.ai.pos-q.ai.facing)
 	q.use("lift",q.w.start)
 	assert(q.r.level==3 and not q.r.bag.has("key"))
+
+func carol() -> void:
+	var q:=preload("res://scripts/quests.gd").new()
+	q.r=preload("res://scripts/run_state.gd").new()
+	q.wrapping("remote")
+	assert(q.failed)
+	q.wrapping("music")
+	assert(q.music==30)
+	q.tick(30)
+	assert(q.cooldown==45)
+	q.tick(45)
+	q.wrapping("remote")
+	assert(q.music==30)
