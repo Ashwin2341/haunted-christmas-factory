@@ -62,7 +62,7 @@ gift 11 7 Untagged parcel
 wrong 11 4 Tagged parcel
 wrong2 11 10 Untagged parcel
 keypad 2 15 Lift keypad''',
-'''wick0 0 13 Entrance candle
+'''wick0 -1 14 Entrance candle
 wick1 -6 10 Mini candle
 wick2 -9 3 Mini candle
 wick3 -6 -6 Mini candle

@@ -223,6 +223,9 @@ func goal()->String:
 			if not r.has("ribbon"):return "Find the ledger and ribbon key in northwest Storage. Music draws the Elf away."
 			return "Unlock the secret present in the southeast. Check the ledger."
 		if not r.has("keypad"):return "Use the keypad beside the lift. Code   "+r.code
+	if r.level==4:
+		if not r.has("torch"):return "Follow the candles to the great torch in the northeast."
+		if not r.has("ice"):return "The ice is melting. Find the last fragment in the southeast."
 	return "Return to the elevator in the south gallery."
 
 func sweets(id:String)->void:
@@ -308,3 +311,14 @@ func wrapping(id:String)->void:
 		"keypad":
 			if not r.has("lighter") or r.code.is_empty():fail("Open the secret present first.")
 			else:ask(id,"code","Enter the four digits from the secret present. Reopen your journal if needed.")
+
+func climate(dt:float,p:Vector2)->bool:
+	if r.level!=4:return false
+	if r.has("torch") or w.safe(p):
+		penalty=0
+		r.warmth=r.cfg.warmth
+	else:
+		var extra:=minf(penalty,dt)*(float(r.cfg.penalty)-1)
+		penalty=maxf(0,penalty-dt)
+		r.warmth=maxf(0,r.warmth-float(r.cfg.drain)*(dt+extra))
+	return r.warmth<=0

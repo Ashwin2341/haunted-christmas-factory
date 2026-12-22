@@ -37,7 +37,7 @@ Tasks run in order. PASS refers to the named check only. Hardware and player sig
 - T33 | PASS Reversible patch and rear-only elevator key | Next T34
 - T34 | PASS Remote pairing, music, cooldown and interrupted chase and inspection | Next T35
 - T35 | PASS Random four digits, joint lighter reward and passcode retry | Next T36
-- T36 | Pending | Awaiting prior task
+- T36 | PASS Cold drains 99 in 30 seconds, life loss and spawn recovery | Next T37
 - T37 | Pending | Awaiting prior task
 - T38 | Pending | Awaiting prior task
 - T39 | Pending | Awaiting prior task

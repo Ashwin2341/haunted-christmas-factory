@@ -375,6 +375,13 @@ func _physics_process(dt:float)->void:
 	movement(dt)
 	throw_tick(dt)
 	projectiles(dt)
+	var warm_before:=run.warmth
+	if q.climate(dt,pl.pos):
+		hurt("Frozen in the workshop")
+		return
+	if warm_before>float(run.cfg.warning) and run.warmth<=float(run.cfg.warning):
+		audio.play("cold")
+		ui.toast("Freezing. Reach a lit candle.")
 	var hidden_pos:Vector2=world.items.get(pl.hidden,Vector2.INF)
 	ai.tick(dt,pl.sensory(noises,hidden_pos,q.glue,q.music>0,world.safe(pl.pos)))
 	noises.clear()
@@ -398,7 +405,7 @@ func sync(dt:float)->void:
 	var debug:=""
 	if OS.is_debug_build() and debug_view:
 		debug="F3     1–6 skip   %s   %s\nSeen %s  timer %.1f   sight %s\nHearing %s  •  position %s" % [ai.state,ai.cause,ai.last_known,ai.timer,ai.config.sight,ai.config.hearing,pl.pos.round()]
-	ui.hud({"title":world.plan.title,"lives":run.lives,"objective":q.goal(),"prompt":prompt,"warmth":-1,"ammo":ammo(),"hp":-1,"hidden":pl.hidden!="","debug":debug,"cross":true})
+	ui.hud({"title":world.plan.title,"lives":run.lives,"objective":q.goal(),"prompt":prompt,"warmth":run.warmth if run.level==4 else -1,"ammo":ammo(),"hp":-1,"hidden":pl.hidden!="","debug":debug,"cross":true})
 
 var shots:=preload("res://scripts/shots.gd").new()
 func fire()->void:

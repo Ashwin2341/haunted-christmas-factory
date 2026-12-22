@@ -56,6 +56,8 @@ func _init() -> void:
 	print("PASSED carol")
 	parcel()
 	print("PASSED parcel")
+	warmth()
+	print("PASSED warmth")
 	quit()
 
 func motion() -> void:
@@ -334,3 +336,17 @@ func parcel() -> void:
 	assert(not q.r.travel())
 	q.answer("keypad",q.r.code)
 	assert(q.r.travel() and q.r.has("lighter"))
+
+func warmth() -> void:
+	var r:=preload("res://scripts/run_state.gd").new()
+	r.level=4
+	var q:=preload("res://scripts/quests.gd").new()
+	var w:=preload("res://scripts/space.gd").new()
+	w.setup(4,{})
+	q.setup(r,w,null)
+	assert(not q.climate(30,Vector2(11,-10)) and is_equal_approx(r.warmth,1))
+	assert(q.climate(.4,Vector2(11,-10)))
+	r.lose()
+	assert(r.lives==2 and r.warmth==60)
+	q.climate(.1,w.start)
+	assert(r.warmth==100)
