@@ -151,3 +151,20 @@ func mark_guard()->void:
 		if k%2==0:f.box(base,p,Vector3(.16,.03,.46),"ff5841",Vector3(0,-a,0),true)
 	f.chain(base,line,.045,"ff5734",true)
 	f.finish()
+
+func test_lane(poured:bool)->void:
+	var n:Node3D=actors.patch
+	var patch:=n.get_node_or_null("Surface") as Node3D
+	if patch:
+		patch.visible=poured
+		return
+	for i in 10:
+		for j in [-1,1]:
+			f.box(n,Vector3(-.9+i*.2,.03,j),Vector3(.19,.04,.15),"efd475" if i%2==0 else "15181d")
+	f.box(n,Vector3(0,.018,0),Vector3(2,.02,2),"40505b")
+	patch=f.joint(n,Vector3.ZERO,"Surface")
+	f.box(patch,Vector3(0,.042,0),Vector3(2,.025,2),"c4e8ad",Vector3.ZERO,true)
+	for i in 19:
+		f.egg(patch,Vector3(sin(i*34)*.89,.062,cos(i*3)*.85),Vector3(.095,.026,.12),"edfcd1")
+	patch.visible=poured
+	f.finish()

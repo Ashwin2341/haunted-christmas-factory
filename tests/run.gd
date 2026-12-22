@@ -50,6 +50,8 @@ func _init() -> void:
 	print("PASSED power")
 	toys()
 	print("PASSED toys")
+	patch()
+	print("PASSED patch")
 	quit()
 
 func motion() -> void:
@@ -284,3 +286,21 @@ func toys() -> void:
 	for id in ["pot","cabkey","cabinet","vat"]:q.use(id,Vector2.ZERO)
 	assert(q.r.has("adhesive"))
 	preload("res://tests/test_brain.gd").new().middle()
+
+func patch() -> void:
+	var q:=preload("res://scripts/quests.gd").new()
+	q.r=preload("res://scripts/run_state.gd").new()
+	q.r.level=2
+	q.w=preload("res://scripts/space.gd").new()
+	q.w.setup(2,{})
+	q.ai=preload("res://scripts/brain.gd").new()
+	q.ai.setup(2,q.w,q.w.route)
+	q.r.take("adhesive","Glue")
+	for id in ["patch","patch","patch"]:q.use(id,Vector2.ZERO)
+	assert(q.glue==Vector2(7,7))
+	q.trapped()
+	q.use("key",q.ai.pos+q.ai.facing)
+	assert(q.failed)
+	q.use("key",q.ai.pos-q.ai.facing)
+	q.use("lift",q.w.start)
+	assert(q.r.level==3 and not q.r.bag.has("key"))

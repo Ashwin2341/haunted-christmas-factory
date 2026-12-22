@@ -34,7 +34,7 @@ Tasks run in order. PASS refers to the named check only. Hardware and player sig
 - T30 | PASS Oven lure and open/closed core, body and permanent defeat | Next T31
 - T31 | PASS Bad wiring noise, vial gate and power carryover | Next T32
 - T32 | PASS Toy storage to vat, blind patrol and silence during contact | Next T33
-- T33 | Pending | Awaiting prior task
+- T33 | PASS Reversible patch and rear-only elevator key | Next T34
 - T34 | Pending | Awaiting prior task
 - T35 | Pending | Awaiting prior task
 - T36 | Pending | Awaiting prior task

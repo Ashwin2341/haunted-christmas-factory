@@ -24,6 +24,13 @@ func setup(run:Run,world:Space,enemy:Brain)->void:
 	r=run
 	w=world
 	ai=enemy
+	if r.level==2:
+		if r.has("placed"):glue=w.items.patch
+		if r.has("trapped"):
+			ai.pos=w.vec(r.flags.stuck_at)
+			ai.facing=w.vec(r.flags.stuck_face)
+			ai.state="trapped"
+			w.items.key=ai.pos-ai.facing*.42
 
 func begin()->void:
 	message=""
@@ -161,6 +168,8 @@ func active(id:String)->bool:
 		return not r.has("kitchen")
 	if id=="fuse":return r.has("dial") and not r.has("fuse")
 	if id=="switch":return not r.has("power")
+	if id=="key":return r.has("trapped") and not r.has("key")
+	if id=="patch":return not r.has("trapped")
 	if id=="bench":return not r.has("sling")
 	if id=="vial":return r.has("defeated") and not r.has("vial")
 	return not r.has(id)
@@ -172,6 +181,7 @@ func use(id:String,p:Vector2)->void:
 		if not r.missing().is_empty():
 			fail("Still needed  •  "+", ".join(r.missing()))
 		else:
+			if r.level==2:r.unlock("second","key")
 			r.travel()
 			kind="travel"
 		return
@@ -239,3 +249,24 @@ func toys(id:String,p:Vector2)->void:
 			if not r.has("cabinet") or not r.has("pot"):fail("Open the cabinet and bring an empty container.")
 			elif glue!=Vector2.INF:fail("Scrape up the existing patch first.")
 			else:give("adhesive","Industrial glue")
+		"patch":
+			if glue!=Vector2.INF:
+				glue=Vector2.INF
+				r.flags.erase("placed")
+				give("adhesive","Industrial glue")
+				say("Scraped up. Pour again when ready.","glue")
+			elif r.bag.has("adhesive"):
+				r.bag.erase("adhesive")
+				glue=w.items.patch
+				r.flags.placed=true
+				say("Trap set. Stand off to one side and throw beyond it.","glue")
+			else:fail("Fill the container at the glue vat.")
+		"key":
+			if ai.facing.dot(ai.pos.direction_to(p))>-.05:fail("Go behind the trapped soldier.")
+			else:give("key","Elevator key")
+
+func trapped()->void:
+	r.flags.trapped=true
+	r.flags.stuck_at=[ai.pos.x,ai.pos.y]
+	r.flags.stuck_face=[ai.facing.x,ai.facing.y]
+	w.items.key=ai.pos-ai.facing*.42

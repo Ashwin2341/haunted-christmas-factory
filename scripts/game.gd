@@ -184,11 +184,19 @@ func refresh()->void:
 		var visible_now:=q.active(id)
 		stage.actors[id].visible=visible_now
 		if visible_now:choices.append(id)
+	if run.level==2:
+		stage.test_lane(q.glue!=Vector2.INF)
+		stage.actors.patch.visible=true
+		stage.tags.patch.visible=not run.has("trapped")
+		world.labels.patch="Scrape up glue" if q.glue!=Vector2.INF else "Pour industrial glue"
+		stage.actors.key.position=stage.v(world.items.key)
+		stage.enemy.set_key_visible(not run.has("key"))
 	hands.equip(tool())
 
 func tool()->String:
 	if run.level==0 and run.has("bait"):return "meatloaf"
 	if run.level==1 and run.has("sling"):return "slingshot"
+	if run.level==2 and run.has("adhesive"):return "glue"
 	return "empty"
 
 func journal()->void:
@@ -207,6 +215,7 @@ func interact(id:String)->void:
 		pl.hide(id)
 		ui.caption("Hidden  •  Use interact to leave")
 		return
+	if id=="patch":hands.play("pour")
 	q.use(id,pl.pos)
 	outcome()
 
@@ -333,6 +342,10 @@ func consume()->void:
 					ui.toast("The core shatters. Collect the sealed vial.")
 					refresh()
 					store()
+			"trapped":
+				q.trapped()
+				refresh()
+				store()
 			"bait_end":
 				q.bait=Vector2.INF
 				var food:=stage.get_node_or_null("Meatloaf")
