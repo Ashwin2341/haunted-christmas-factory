@@ -29,5 +29,9 @@ func snap(label:String)->void:
 	for k in 5:await process_frame
 	var tex:=root.get_texture().get_image()
 	if tex and not tex.is_empty():
-		tex.save_png(OS.get_environment("BASE")+"/work/"+label+".png")
+		var output:=OS.get_environment("FACTORY_CAPTURES")
+		if output.is_empty():output=ProjectSettings.globalize_path("user://captures")
+		DirAccess.make_dir_recursive_absolute(output)
+		var status:=tex.save_png(output.path_join(label+".png"))
+		assert(status==OK)
 		print("Captured ",label)
