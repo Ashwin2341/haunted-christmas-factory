@@ -31,6 +31,7 @@ var target_lock:=""
 var reload_time:=0.0
 var damage_wave:=0.0
 var dead_time:=0.0
+var enemy_step:=0.0
 var throw_vis:MeshInstance3D
 var toss_start:Vector3
 var toss_end:Vector3
@@ -65,6 +66,7 @@ func clear_scene()->void:
 	throw_vis=null
 	reload_time=0
 	dead_time=0
+	enemy_step=0
 	damage_wave=0
 	focus=""
 
@@ -342,6 +344,7 @@ func throw_tick(dt:float)->void:
 	if u>=1:
 		var pt:=Vector2(toss_end.x,toss_end.z)
 		q.toss(pt)
+		if run.level==2:audio.play("toy",pl.pos.direction_to(pt).rotated(pl.yaw).x)
 		if q.bait!=pt:throw_vis.queue_free()
 		else:throw_vis.name="Meatloaf"
 		throw_vis=null
@@ -414,6 +417,7 @@ func consume()->void:
 			"cue":cue(e.sound,e.text)
 			"hit":hurt(ai.config.name)
 			"defeat":
+				if run.level==1:cue("impact","The gingerbread guard crumbles")
 				if run.level==5:
 					run.flags.won=true
 					shots.clear()
@@ -478,8 +482,21 @@ func _physics_process(dt:float)->void:
 	var hidden_pos:Vector2=world.items.get(pl.hidden,Vector2.INF)
 	ai.tick(dt,pl.sensory(noises,hidden_pos,q.glue,q.music>0,world.safe(pl.pos)))
 	noises.clear()
+	footfall(dt)
 	consume()
 	sync(dt)
+
+func footfall(dt:float)->void:
+	if ai.speed<.05 or ai.state in ["trapped","dead","crash"]:return
+	enemy_step-=ai.speed*dt
+	if enemy_step>0.0:return
+	enemy_step=1.85 if ai.phase!=1 else 7.5
+	if ai.pos.distance_to(pl.pos)>11.0 or not world.clear(ai.pos,pl.pos):return
+	var s:String=["chain","step","wood","paper","snow","sleigh" if ai.phase==1 else "heavy"][run.level]
+	if ui._caption_time<=0.0:
+		cue(s,str(ai.config.name)+(" overhead" if ai.phase==1 else " nearby"))
+	else:
+		audio.play(s,pl.pos.direction_to(ai.pos).rotated(pl.yaw).x)
 
 func sync(dt:float)->void:
 	camera.position=stage.v(pl.pos,pl.eye if pl.hidden=="" else 1.02)

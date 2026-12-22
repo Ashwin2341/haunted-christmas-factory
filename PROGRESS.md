@@ -46,7 +46,7 @@ Tasks run in order. PASS refers to the named check only. Hardware and player sig
 - T42 | PASS Three grounded hits and single defeat. Door and credits covered by full regression | Next T43
 - T43 | PASS six floor scenes, lights, occluded tags, parcel symbols and candle states. Human visual review pending | Next T44
 - T44 | PASS enemy poses and player tools, lift panels, cabinet hinges and optional recoil. Check animation timing on display | Next T45
-- T45 | Pending | Awaiting prior task
+- T45 | PASS 53 local streams, carol duration, mix controls and panning. Headphone localization needs a listener | Next T46
 - T46 | Pending | Awaiting prior task
 - T47 | Pending | Awaiting prior task
 - T48 | Pending | Awaiting prior task
