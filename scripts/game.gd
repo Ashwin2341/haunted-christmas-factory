@@ -85,6 +85,7 @@ func store()->void:
 func _command(action:String,value:String="")->void:
 	match action:
 		"new":
+			if not is_instance_valid(outer):menu()
 			run=Run.new()
 			archive.erase()
 			store()
@@ -136,6 +137,8 @@ func frame(dt:float)->void:
 		"lift":
 			lines=[q.story.memory[run.level-1]]
 			duration=run.cfg.lift_time
+			stage.lift(elapsed/duration,ui.settings.flash)
+			fade.color.a=smoothstep(.64,1.0,elapsed/duration)
 		_:
 			return
 	var part:=int(elapsed*lines.size()/duration)
@@ -152,6 +155,7 @@ func frame(dt:float)->void:
 
 func end_film()->void:
 	var was:=film
+	fade.color.a=0
 	film=""
 	if was=="ending":
 		ui.show_panel("end")
@@ -280,7 +284,12 @@ func outcome()->void:
 		return
 	if q.kind=="travel":
 		store()
+		camera.position=Vector3(0,1.57,13.74)
+		camera.rotation=Vector3(0,PI,0)
+		hands.visible=false
+		stage.tags.lift.visible=false
 		audio.play("lift")
+		if run.level==1:cue("growl","One last growl")
 		cinema("lift")
 		return
 	if q.puzzle!="":
@@ -475,6 +484,9 @@ func _physics_process(dt:float)->void:
 func sync(dt:float)->void:
 	camera.position=stage.v(pl.pos,pl.eye if pl.hidden=="" else 1.02)
 	camera.rotation=Vector3(pl.pitch,pl.yaw,0)
+	damage_wave=move_toward(damage_wave,0,dt*.6)
+	if ui.settings.shake:camera.rotation.x+=damage_wave*.28
+	if run.level==3:stage.inspect(ai._inspecting if ai.state=="inspect" else Vector2.INF,ai.progress)
 	hands.animate(dt,pl.speed)
 	hands.visible=pl.hidden==""
 	stage.animate(dt,camera.position,ui.settings.flash)
@@ -490,6 +502,8 @@ func sync(dt:float)->void:
 	if ai.state=="crash":
 		camera.position=stage.enemy.position+Vector3(0,3.5,8)
 		camera.look_at(stage.enemy.position+Vector3.UP*1.35)
+		if ui.settings.shake:
+			camera.rotation.z+=.035*sin(ai.age*57.0)*sin(PI*ai.progress)
 		hands.visible=false
 	focus=world.nearby(pl.pos,direction(),choices)
 	var prompt:="" if focus=="" else ui.hint("interact")+"   "+str(world.labels[focus])

@@ -15,6 +15,8 @@ var elapsed:=0.0
 var base:Node3D
 var lamp:OmniLight3D
 var tint:Array
+var panels:Array[Node3D]=[]
+var cupboards:Dictionary={}
 
 func v(a:Vector2,h:float=0.0)->Vector3:
 	return Vector3(a.x,h,a.y)
@@ -122,11 +124,15 @@ func setup(space:Space)->void:
 			f.box(anchor,v(rr.get_center()-Vector2(w.items[id]),1.74),Vector3(rr.size.x,3.48,rr.size.y),"8d4e30")
 		elif hidden:
 			props.build(anchor,id,w.index)
+			if anchor.has_node("Artwork/Leaf1"):
+				cupboards[id]=[anchor.get_node("Artwork/Leaf-1"),anchor.get_node("Artwork/Leaf1")]
 			tags[id].position.y=2.25
 		elif id=="lift":
 			for side in [-1,1]:
-				f.box(anchor,Vector3(.62*side,1.4,.11),Vector3(1.19,2.8,.16),"454953")
-				f.box(anchor,Vector3(.125*side,1.3,-.01),Vector3(.055,1.05,.05),"dbb380")
+				var panel:=f.joint(anchor,Vector3.ZERO)
+				panels.append(panel)
+				f.box(panel,Vector3(.62*side,1.4,.11),Vector3(1.19,2.8,.16),"454953")
+				f.box(panel,Vector3(.125*side,1.3,-.01),Vector3(.055,1.05,.05),"dbb380")
 			tags[id].position.y=2
 		else:
 			fixture(anchor,id)
@@ -161,6 +167,17 @@ func animate(dt:float,at:Vector3,flash:bool)->void:
 	lamp.position=at
 	if lights.size():
 		lights[0].light_energy=3.65+(.14*sin(elapsed*11.2)+.18*sin(elapsed*18) if flash else 0.0)
+
+func lift(t:float,flash:bool)->void:
+	for i in panels.size():
+		panels[i].position.x=(2*i-1)*1.16*smoothstep(.08,.86,t)
+	lamp.light_energy=1.35+(.43*sin(t*31.0) if flash else 0.0)
+
+func inspect(at:Vector2,progress:float)->void:
+	for id:String in cupboards:
+		var angle:=sin(progress*PI)*1.32 if w.items[id]==at else 0.0
+		cupboards[id][0].rotation.y=-angle
+		cupboards[id][1].rotation.y=angle
 
 func mark_guard()->void:
 	var line:Array=[]

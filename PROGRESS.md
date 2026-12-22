@@ -45,7 +45,7 @@ Tasks run in order. PASS refers to the named check only. Hardware and player sig
 - T41 | PASS All three air attacks, no repeats, invulnerable crash and both phase retries | Next T42
 - T42 | PASS Three grounded hits and single defeat. Door and credits covered by full regression | Next T43
 - T43 | PASS six floor scenes, lights, occluded tags, parcel symbols and candle states. Human visual review pending | Next T44
-- T44 | Pending | Awaiting prior task
+- T44 | PASS enemy poses and player tools, lift panels, cabinet hinges and optional recoil. Check animation timing on display | Next T45
 - T45 | Pending | Awaiting prior task
 - T46 | Pending | Awaiting prior task
 - T47 | Pending | Awaiting prior task
