@@ -34,6 +34,8 @@ func _init() -> void:
 	print("PASSED blockout")
 	cells()
 	print("PASSED cells")
+	kitchen()
+	print("PASSED kitchen")
 	quit()
 
 func motion() -> void:
@@ -188,3 +190,11 @@ func cells() -> void:
 	assert(q.r.notes.size()==4)
 	q.answer("box","3725")
 	assert(q.r.has("kitchen_key") and q.reading==q.RIDDLE)
+
+func kitchen() -> void:
+	var q:=preload("res://scripts/quests.gd").new()
+	q.r=preload("res://scripts/run_state.gd").new()
+	q.kitchen("fridge")
+	assert(not q.r.has("bait"))
+	for id in ["drawer","fridge","stove"]:q.kitchen(id)
+	assert(q.r.has("bait") and q.r.has("stove"))

@@ -88,3 +88,16 @@ func cells(id:String)->void:
 		"draw3":note("Kit   /   Gift","Five bows on one present.   × × × × ×")
 		"draw4":note("Noel   /   Snow","Two snowmen wait outside.   ○ ○")
 		"box":ask(id,"code","Count the children’s drawings in this order.\nBELL     TREE     SNOWMAN     PRESENT")
+
+func kitchen(id:String)->void:
+	match id:
+		"kitchen","kitchen2","kitchen3":gate("kitchen","kitchen_key","All kitchen entrances unlocked.","Find the kitchen key in the Cells.")
+		"drawer":give("drawer","Fridge key")
+		"fridge":
+			if not r.has("open_fridge") and not r.unlock("open_fridge","drawer"):
+				fail("Find the refrigerator key in a kitchen drawer.")
+			elif r.bag.has("bait") or bait!=Vector2.INF:
+				fail("Only one meatloaf at a time.")
+			else:
+				give("bait","Meatloaf")
+		"stove":give("stove","Maintenance key")
